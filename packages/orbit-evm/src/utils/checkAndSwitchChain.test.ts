@@ -1,4 +1,5 @@
 import type { Config } from '@wagmi/core';
+import { UserRejectedRequestError } from 'viem';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checkAndSwitchChain } from './checkAndSwitchChain';
@@ -49,7 +50,8 @@ describe('checkAndSwitchChain', () => {
     expect(mockSwitchChain).toHaveBeenCalledWith(expect.anything(), { chainId: 137 });
   });
 
-  it('throws a specific error if user rejected the network switch request', async () => {
+  it('throws a specific error without logging console.error if user rejected via error.cause', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetConnection.mockReturnValue({
       connector: { id: 'mock' },
       chainId: 1,
@@ -61,5 +63,40 @@ describe('checkAndSwitchChain', () => {
     mockSwitchChain.mockRejectedValue(rejectionError);
 
     await expect(checkAndSwitchChain(137, dummyConfig)).rejects.toThrow('User rejected the request to switch network.');
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it('throws a specific error without logging console.error when switchChain throws UserRejectedRequestError directly', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockGetConnection.mockReturnValue({
+      connector: { id: 'mock' },
+      chainId: 1,
+    });
+
+    const providerError = Object.assign(new Error('User rejected the request.'), { code: 4001 });
+    const directRejection = new UserRejectedRequestError(providerError);
+    mockSwitchChain.mockRejectedValue(directRejection);
+
+    await expect(checkAndSwitchChain(137, dummyConfig)).rejects.toThrow('User rejected the request to switch network.');
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it('logs console.error and throws generic error for non-rejection failures', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockGetConnection.mockReturnValue({
+      connector: { id: 'mock' },
+      chainId: 1,
+    });
+
+    const rpcError = new Error('RPC timeout');
+    mockSwitchChain.mockRejectedValue(rpcError);
+
+    await expect(checkAndSwitchChain(137, dummyConfig)).rejects.toThrow(
+      'An error occurred while switching the network.',
+    );
+    expect(errorSpy).toHaveBeenCalledWith('Failed to switch network:', rpcError);
+    errorSpy.mockRestore();
   });
 });
