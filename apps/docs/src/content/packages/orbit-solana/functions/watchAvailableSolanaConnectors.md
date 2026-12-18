@@ -2,7 +2,7 @@
 
 > **watchAvailableSolanaConnectors**(`onChange`): () => `void`
 
-Defined in: [utils/watchAvailableSolanaConnectors.ts:22](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/watchAvailableSolanaConnectors.ts#L22)
+Defined in: utils/watchAvailableSolanaConnectors.ts:22
 
 Calls `onChange` whenever a Wallet Standard wallet registers or unregisters, so that a list built with
 [getAvailableSolanaConnectors](/packages/orbit-solana/functions/getAvailableSolanaConnectors.md) can be read again. Wallets can register after the page loads (an extension that

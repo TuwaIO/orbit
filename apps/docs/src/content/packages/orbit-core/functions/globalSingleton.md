@@ -2,7 +2,7 @@
 
 > **globalSingleton**\<`T`\>(`key`, `create`): `T`
 
-Defined in: [utils/globalSingleton.ts:10](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/globalSingleton.ts#L10)
+Defined in: utils/globalSingleton.ts:10
 
 One object for all copies of a package on a page, kept on `globalThis` under `Symbol.for(key)`. A bundler can load a
 package twice, and two copies of a React context or a registry do not see each other.

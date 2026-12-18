@@ -2,7 +2,7 @@
 
 > **getSolanaAddressName**(`address`, `options?`): `Promise`\<`string`\>
 
-Defined in: [utils/getSolanaAddressName.ts:68](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/getSolanaAddressName.ts#L68)
+Defined in: utils/getSolanaAddressName.ts:68
 
 Returns the name (label) of a Solana address: with `snsName`, its favorite SNS (`.sol`) domain.
 

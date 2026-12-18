@@ -2,7 +2,7 @@
 
 > **normalizeError**(`error`): [`TuwaErrorState`](/packages/orbit-core/interfaces/TuwaErrorState.md)
 
-Defined in: [utils/normalizeError.ts:145](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/normalizeError.ts#L145)
+Defined in: utils/normalizeError.ts:145
 
 Normalizes any error into a persistence-safe TuwaErrorState.
 

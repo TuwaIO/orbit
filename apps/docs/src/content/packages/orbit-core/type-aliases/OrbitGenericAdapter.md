@@ -2,7 +2,7 @@
 
 > **OrbitGenericAdapter**\<`A`\> = `object`
 
-Defined in: [types.ts:98](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L98)
+Defined in: types.ts:98
 
 Generic type for creating blockchain adapters with type safety.
 This type ensures that all adapters implement the required interface
@@ -46,6 +46,6 @@ Type that extends the base adapter interface with a key property
 
 > **adapter**: `A` \| `A`[]
 
-Defined in: [types.ts:99](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L99)
+Defined in: types.ts:99
 
 Single adapter instance or array of adapters

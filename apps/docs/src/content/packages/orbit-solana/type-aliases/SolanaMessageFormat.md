@@ -2,7 +2,7 @@
 
 > **SolanaMessageFormat** = `"auto"` \| `"message"` \| `"offchainMessage"`
 
-Defined in: [utils/createSolanaMessageSigner.ts:28](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/createSolanaMessageSigner.ts#L28)
+Defined in: utils/createSolanaMessageSigner.ts:28
 
 How [createSolanaMessageSigner](/packages/orbit-solana/functions/createSolanaMessageSigner.md) has the wallet sign:
 

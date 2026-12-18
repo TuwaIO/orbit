@@ -2,7 +2,7 @@
 
 > **isEnsName**(`nameOrAddress`): `boolean`
 
-Defined in: [packages/orbit-evm/src/utils/ensUtils.ts:156](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/ensUtils.ts#L156)
+Defined in: packages/orbit-evm/src/utils/ensUtils.ts:156
 
 A heuristic to check if a string is likely an ENS name.
 

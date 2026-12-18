@@ -2,7 +2,7 @@
 
 > **selectAdapterByKey**\<`A`\>(`options`): `A` \| `undefined`
 
-Defined in: [utils/selectAdapterByKey.ts:46](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/selectAdapterByKey.ts#L46)
+Defined in: utils/selectAdapterByKey.ts:46
 
 Selects an appropriate adapter based on the provided key from either a single adapter
 or an array of adapters.
