@@ -19,6 +19,7 @@ export * from './utils/globalSingleton';
 export * from './utils/impersonatedHelpers';
 export * from './utils/isRecord';
 export * from './utils/isSafeApp';
+export * from './utils/isUserRejection';
 export * from './utils/joinUrlPath';
 export * from './utils/lastConnectedConnectorHelpers';
 export * from './utils/normalizeError';

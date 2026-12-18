@@ -51,10 +51,12 @@
     }
   ],
   "peerDependencies": {
+    "@tuwaio/orbit-core": ">=0.6",
     "@wagmi/core": "3.x.x",
     "viem": "2.x.x"
   },
   "devDependencies": {
+    "@tuwaio/orbit-core": "workspace:^",
     "@wagmi/core": "^3.6.9",
     "tsup": "^9.0.0",
     "typescript": "6.0.3",

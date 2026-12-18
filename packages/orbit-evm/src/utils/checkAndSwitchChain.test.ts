@@ -83,6 +83,29 @@ describe('checkAndSwitchChain', () => {
     errorSpy.mockRestore();
   });
 
+  it('detects EIP-1193 code 4001, WalletConnect, and deeply nested rejections via isUserRejection', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockGetConnection.mockReturnValue({
+      connector: { id: 'mock' },
+      chainId: 1,
+    });
+
+    const deepRejection = new Error('Switch failed', {
+      cause: new Error('Wallet provider error', {
+        cause: { code: 4001 },
+      }),
+    });
+    mockSwitchChain.mockRejectedValueOnce(deepRejection);
+
+    await expect(checkAndSwitchChain(137, dummyConfig)).rejects.toThrow('User rejected the request to switch network.');
+
+    mockSwitchChain.mockRejectedValueOnce({ code: 5000, message: 'Request was rejected' });
+
+    await expect(checkAndSwitchChain(137, dummyConfig)).rejects.toThrow('User rejected the request to switch network.');
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
   it('logs console.error and throws generic error for non-rejection failures', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetConnection.mockReturnValue({
