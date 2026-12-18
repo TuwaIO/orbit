@@ -2,7 +2,7 @@
 
 > **getSolanaCluster**(`chainId`): [`SolanaCluster`](/packages/orbit-core/type-aliases/SolanaCluster.md) \| `undefined`
 
-Defined in: utils/solanaChainIds.ts:52
+Defined in: [utils/solanaChainIds.ts:52](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/solanaChainIds.ts#L52)
 
 Returns the cluster of a Solana chain identifier, in any of its forms: a cluster moniker (`devnet`, `mainnet-beta`),
 a Wallet Standard chain (`solana:devnet`), a CAIP-2 chain ID with the genesis hash

@@ -2,7 +2,7 @@
 
 > **readBrowserStorage**(`key`, `area?`): `string` \| `null`
 
-Defined in: utils/browserStorage.ts:24
+Defined in: [utils/browserStorage.ts:24](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/browserStorage.ts#L24)
 
 Reads a value of the browser's storage. Never throws.
 

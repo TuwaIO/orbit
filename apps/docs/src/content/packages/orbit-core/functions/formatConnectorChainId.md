@@ -2,7 +2,7 @@
 
 > **formatConnectorChainId**(`chainId`, `connectedAdapter`): `string` \| `number`
 
-Defined in: utils/formatConnectorChainId.ts:20
+Defined in: [utils/formatConnectorChainId.ts:20](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/formatConnectorChainId.ts#L20)
 
 Formats a chain ID for use in connector identifiers.
 Solana clusters become CAIP-2 chain IDs with the genesis hash (see [getSolanaChainId](/packages/orbit-core/functions/getSolanaChainId.md)); other string chain

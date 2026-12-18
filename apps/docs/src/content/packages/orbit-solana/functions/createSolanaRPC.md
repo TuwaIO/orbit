@@ -2,7 +2,7 @@
 
 > **createSolanaRPC**(`params`): `Rpc`\<`SolanaRpcApi`\>
 
-Defined in: utils/createSolanaRPC.ts:27
+Defined in: [utils/createSolanaRPC.ts:27](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/createSolanaRPC.ts#L27)
 
 Retrieves a cached RPC client for a given URL or cluster moniker.
 If no cached client exists, it creates a new instance. Clients are cached by their URLs; a cluster without URLs in `rpcUrls` gets the

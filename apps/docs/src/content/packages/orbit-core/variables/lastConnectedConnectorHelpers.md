@@ -2,7 +2,7 @@
 
 > `const` **lastConnectedConnectorHelpers**: `object`
 
-Defined in: utils/lastConnectedConnectorHelpers.ts:41
+Defined in: [utils/lastConnectedConnectorHelpers.ts:41](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/lastConnectedConnectorHelpers.ts#L41)
 
 Helper utilities for managing the last connected wallet state
 

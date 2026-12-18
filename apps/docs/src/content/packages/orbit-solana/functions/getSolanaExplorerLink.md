@@ -2,7 +2,7 @@
 
 > **getSolanaExplorerLink**(`url?`, `chainId?`): `string`
 
-Defined in: utils/getSolanaExplorerLink.ts:26
+Defined in: [utils/getSolanaExplorerLink.ts:26](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/getSolanaExplorerLink.ts#L26)
 
 Generates a full URL to an account, transaction, or block on the Solana explorer.
 

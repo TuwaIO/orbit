@@ -1,6 +1,6 @@
 # OrbitAdapter
 
-Defined in: types.ts:33
+Defined in: [types.ts:33](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L33)
 
 Defines the supported blockchain adapters in the Orbit system.
 Each adapter corresponds to a specific blockchain architecture and implements
@@ -27,7 +27,7 @@ if (chainType === OrbitAdapter.SOLANA) {
 
 > **EVM**: `"evm"`
 
-Defined in: types.ts:43
+Defined in: [types.ts:43](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L43)
 
 For Ethereum Virtual Machine (EVM) compatible chains.
 Supports networks like:
@@ -43,7 +43,7 @@ Supports networks like:
 
 > **SOLANA**: `"solana"`
 
-Defined in: types.ts:52
+Defined in: [types.ts:52](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L52)
 
 For the Solana blockchain.
 Supports:
@@ -57,7 +57,7 @@ Supports:
 
 > **Starknet**: `"starknet"`
 
-Defined in: types.ts:63
+Defined in: [types.ts:63](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L63)
 
 For the Starknet L2 network.
 Supports:

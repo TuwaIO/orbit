@@ -2,7 +2,7 @@
 
 > **waitFor**(`predicate`, `maxChecks?`, `checkIntervalMs?`): `Promise`\<`void`\>
 
-Defined in: utils/waitFor.ts:16
+Defined in: [utils/waitFor.ts:16](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/waitFor.ts#L16)
 
 Polls a predicate until it returns a truthy value.
 

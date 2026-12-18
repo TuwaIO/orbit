@@ -2,7 +2,7 @@
 
 > **createSolanaTransactionSendingSigner**(`uiWalletAccount`, `cluster`): `TransactionSendingSigner`\<`string`\>
 
-Defined in: utils/createSolanaTransactionSendingSigner.ts:54
+Defined in: [utils/createSolanaTransactionSendingSigner.ts:54](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/createSolanaTransactionSendingSigner.ts#L54)
 
 Creates an `@solana/kit` `TransactionSendingSigner` for a Wallet Standard account, without a UI framework: the
 signer asks the wallet of the account to sign and send transactions with its `solana:signAndSendTransaction`

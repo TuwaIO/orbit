@@ -2,7 +2,7 @@
 
 > **formatBaseUnits**(`value`, `decimals`): `string` \| `undefined`
 
-Defined in: utils/formatBaseUnits.ts:15
+Defined in: [utils/formatBaseUnits.ts:15](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/formatBaseUnits.ts#L15)
 
 An integer amount in the smallest unit of a currency as a decimal number, for example wei as gwei (`decimals` 9) or
 lamports as SOL (`decimals` 9): exact, with a dot, without grouping, trailing zeros or rounding.

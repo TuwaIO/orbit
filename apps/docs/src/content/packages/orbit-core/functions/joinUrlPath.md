@@ -2,7 +2,7 @@
 
 > **joinUrlPath**(`base`, `path?`): `string`
 
-Defined in: utils/joinUrlPath.ts:23
+Defined in: [utils/joinUrlPath.ts:23](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/joinUrlPath.ts#L23)
 
 Joins a base URL and a path with one slash, as an explorer URL may end in a slash and a path may start with one.
 

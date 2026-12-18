@@ -2,7 +2,7 @@
 
 > **detectSafeApp**(`timeout?`): `Promise`\<`boolean`\>
 
-Defined in: utils/isSafeApp.ts:10
+Defined in: [utils/isSafeApp.ts:10](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/isSafeApp.ts#L10)
 
 Checks if the current window is running inside a Safe App iframe
 by attempting postMessage communication with the parent window.

@@ -2,7 +2,7 @@
 
 > **filterUniqueByKey**\<`T`\>(`array`, `key`): `T`[]
 
-Defined in: utils/filterUniqueByKey.ts:13
+Defined in: [utils/filterUniqueByKey.ts:13](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/filterUniqueByKey.ts#L13)
 
 Filters an array of objects to keep only the first occurrence of an object
 based on a unique value of a specified key.

@@ -2,7 +2,7 @@
 
 > **createSolanaMessageSigner**(`target`, `options?`): (`message`) => `Promise`\<`string`\>
 
-Defined in: utils/createSolanaMessageSigner.ts:286
+Defined in: [utils/createSolanaMessageSigner.ts:286](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/createSolanaMessageSigner.ts#L286)
 
 Creates a function that signs UTF-8 messages with a Solana wallet and returns base58 signatures, for sign-in (SIWX)
 and any other message an app asks a wallet to sign. `createSolanaSiwxSigner` of `@tuwaio/siwx-solana` and

@@ -2,7 +2,7 @@
 
 > **createBundlerRpcClient**(`config`): `BundlerClient`\<`HttpTransport`\>
 
-Defined in: packages/orbit-evm/src/utils/bundlerUtils.ts:220
+Defined in: [packages/orbit-evm/src/utils/bundlerUtils.ts:220](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/bundlerUtils.ts#L220)
 
 Creates or retrieves a cached Viem Bundler Client configured for the resolved Pimlico endpoint.
 

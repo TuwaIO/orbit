@@ -2,7 +2,7 @@
 
 > **getAvailableSolanaConnectors**(): `UiWallet`[]
 
-Defined in: utils/getAvailableSolanaConnectors.ts:15
+Defined in: [utils/getAvailableSolanaConnectors.ts:15](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/getAvailableSolanaConnectors.ts#L15)
 
 Lists the Solana wallets registered through the Wallet Standard that Orbit can work with.
 
