@@ -70,6 +70,13 @@ function createSafeReplacer(): (key: string, value: unknown) => unknown {
         errorObj.stack = value.stack;
       }
 
+      // Preserve non-enumerable known error fields (such as ES2022 Error.cause) on nested errors
+      for (const field of KNOWN_ERROR_FIELDS) {
+        if (field in value && !(field in errorObj)) {
+          errorObj[field] = (value as unknown as Record<string, unknown>)[field];
+        }
+      }
+
       // Extract any additional properties
       for (const key of Object.keys(value)) {
         if (!(key in errorObj)) {
@@ -166,8 +173,9 @@ export function normalizeError(error: unknown): TuwaErrorState {
       ('shortMessage' in error && typeof error.shortMessage === 'string' ? error.shortMessage : error.message) ||
       'Unknown error';
 
-    // Extract known fields first, then merge with full serialization
-    const knownFields = extractKnownFields(error);
+    // Serialize known fields too so BigInt values, circular references, and nested Error
+    // instances in fields like transaction/receipt/cause never crash JSON.stringify or persistence.
+    const knownFields = safeSerialize(extractKnownFields(error));
     const fullSerialized = safeSerialize(error);
 
     return {
