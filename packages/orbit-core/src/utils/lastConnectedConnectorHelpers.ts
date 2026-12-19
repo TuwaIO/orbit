@@ -30,6 +30,23 @@ const readLast = () =>
   getParsedStorageItem<LastConnectedConnector>(KEY, 'sessionStorage') ??
   getParsedStorageItem<LastConnectedConnector>(KEY);
 
+const safeSetItem = (storage: Storage | null, key: string, value: string) => {
+  // Persisting the last wallet is best-effort: full or restricted browser storage must not crash connect flows.
+  try {
+    storage?.setItem(key, value);
+  } catch {
+    // Ignore QuotaExceededError / SecurityError from browser storage.
+  }
+};
+
+const safeRemoveItem = (storage: Storage | null, key: string) => {
+  try {
+    storage?.removeItem(key);
+  } catch {
+    // Ignore SecurityError or other storage access failures.
+  }
+};
+
 /**
  * Helper utilities for managing the last connected wallet state
  *
@@ -64,8 +81,8 @@ export const lastConnectedConnectorHelpers = {
     const [target, other] = remember
       ? [getBrowserStorage('localStorage'), getBrowserStorage('sessionStorage')]
       : [getBrowserStorage('sessionStorage'), getBrowserStorage('localStorage')];
-    target?.setItem(KEY, JSON.stringify({ connectorType, chainId, address }));
-    other?.removeItem(KEY);
+    safeSetItem(target, KEY, JSON.stringify({ connectorType, chainId, address }));
+    safeRemoveItem(other, KEY);
   },
 
   /**
@@ -92,7 +109,7 @@ export const lastConnectedConnectorHelpers = {
    * @returns undefined in SSR context, void in browser
    */
   removeLastConnectedConnector: () => {
-    getBrowserStorage('localStorage')?.removeItem(KEY);
-    getBrowserStorage('sessionStorage')?.removeItem(KEY);
+    safeRemoveItem(getBrowserStorage('localStorage'), KEY);
+    safeRemoveItem(getBrowserStorage('sessionStorage'), KEY);
   },
 };

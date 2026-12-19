@@ -135,6 +135,45 @@ describe('storageHelpers', () => {
       lastConnectedConnectorHelpers.setLastConnectedConnector({ connectorType: 'solana:phantom', chainId: 'devnet' });
       expect(store[lastConnectedConnectorHelpers.STORAGE_KEY]).toBeDefined();
     });
+
+    it('catches QuotaExceededError and storage errors in setLastConnectedConnector and removeLastConnectedConnector', () => {
+      const quotaError = () => {
+        throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      };
+      const securityError = () => {
+        throw new DOMException('Access denied', 'SecurityError');
+      };
+
+      session[lastConnectedConnectorHelpers.STORAGE_KEY] = JSON.stringify({
+        connectorType: 'evm:metamask',
+        chainId: 1,
+      });
+
+      vi.stubGlobal('window', {
+        localStorage: {
+          ...localStorageMock,
+          setItem: vi.fn(quotaError),
+          removeItem: vi.fn(securityError),
+        },
+        sessionStorage: sessionStorageMock,
+      });
+
+      expect(() =>
+        lastConnectedConnectorHelpers.setLastConnectedConnector({
+          connectorType: 'evm:metamask',
+          chainId: 1,
+          address: '0x123',
+        }),
+      ).not.toThrow();
+
+      // Even if localStorage.removeItem throws, sessionStorage is still cleared cleanly
+      session[lastConnectedConnectorHelpers.STORAGE_KEY] = JSON.stringify({
+        connectorType: 'evm:metamask',
+        chainId: 1,
+      });
+      expect(() => lastConnectedConnectorHelpers.removeLastConnectedConnector()).not.toThrow();
+      expect(session[lastConnectedConnectorHelpers.STORAGE_KEY]).toBeUndefined();
+    });
   });
 
   describe('recentlyConnectedConnectorsListHelpers', () => {
