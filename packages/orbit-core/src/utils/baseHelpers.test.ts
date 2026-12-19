@@ -95,6 +95,12 @@ describe('formatBaseUnits', () => {
     }
   });
 
+  it('returns undefined when decimals is not a non-negative safe integer', () => {
+    for (const decimals of [-1, -2, 1.5, 0.1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(formatBaseUnits('100', decimals)).toBeUndefined();
+    }
+  });
+
   // A copy button carries this text and it must match the wallet to the last digit
   it('matches BigInt arithmetic to the last digit over large amounts', () => {
     const big = (value: bigint, decimals: number) => {

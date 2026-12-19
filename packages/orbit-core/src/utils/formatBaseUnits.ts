@@ -9,13 +9,16 @@
  * ```
  *
  * @param value - The amount, as a number, a decimal string or a bigint.
- * @param decimals - The number of decimals of the displayed unit.
- * @returns The decimal string, or `undefined` when `value` is missing, negative or not an integer.
+ * @param decimals - The number of decimals of the displayed unit (a non-negative safe integer).
+ * @returns The decimal string, or `undefined` when `value` is missing, negative or not an integer, or when `decimals`
+ * is not a non-negative safe integer.
  */
 export function formatBaseUnits(
   value: string | number | bigint | null | undefined,
   decimals: number,
 ): string | undefined {
+  // Reject invalid decimal counts before padding/slicing, which would otherwise silently produce mangled strings.
+  if (!Number.isSafeInteger(decimals) || decimals < 0) return undefined;
   if (value === null || value === undefined) return undefined;
   const digits = String(value);
   if (!/^\d+$/.test(digits)) return undefined;
