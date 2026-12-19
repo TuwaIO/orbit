@@ -1,3 +1,14 @@
+function isHttpsOrigin(origin: string): boolean {
+  if (typeof origin !== 'string' || !origin || origin === 'null') {
+    return false;
+  }
+  try {
+    return new URL(origin).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Checks if the current window is running inside a Safe App iframe
  * by attempting postMessage communication with the parent window.
@@ -18,20 +29,40 @@ export async function detectSafeApp(timeout = 1000): Promise<boolean> {
   }
 
   return new Promise((resolve) => {
+    const requestId = Math.trunc(Math.random() * 1000000);
+
     const timeoutId = setTimeout(() => {
       window.removeEventListener('message', handleMessage);
       resolve(false);
     }, timeout);
 
     function handleMessage(event: MessageEvent) {
-      // Safe Wallet responds with specific message structure
-      // The response contains 'id' and 'success' fields or 'data' with safe info
+      // Only trust replies from the immediate HTTPS parent window that match our probe request ID
+      // so sibling frames, popups, or unsolicited postMessage payloads cannot spoof Safe detection.
+      if (event.source !== window.parent || !isHttpsOrigin(event.origin)) {
+        return;
+      }
+
+      if (!event.data || typeof event.data !== 'object') {
+        return;
+      }
+
+      const payload = event.data as {
+        id?: unknown;
+        success?: unknown;
+        safeAddress?: unknown;
+        method?: unknown;
+        data?: { safeAddress?: unknown } | null;
+      };
+
+      if (payload.id !== requestId || payload.success === false) {
+        return;
+      }
+
       if (
-        event.data &&
-        typeof event.data === 'object' &&
-        ('safeAddress' in event.data ||
-          (event.data.data && 'safeAddress' in event.data.data) ||
-          event.data.method === 'getInfo')
+        'safeAddress' in payload ||
+        (payload.data && typeof payload.data === 'object' && 'safeAddress' in payload.data) ||
+        payload.method === 'getInfo'
       ) {
         clearTimeout(timeoutId);
         window.removeEventListener('message', handleMessage);
@@ -41,17 +72,23 @@ export async function detectSafeApp(timeout = 1000): Promise<boolean> {
 
     window.addEventListener('message', handleMessage);
 
-    const requestId = Math.trunc(Math.random() * 1000000);
-    window.parent.postMessage(
-      {
-        id: requestId,
-        method: 'getSafeInfo',
-        env: {
-          sdkVersion: '1.0.0',
+    try {
+      window.parent.postMessage(
+        {
+          id: requestId,
+          method: 'getSafeInfo',
+          env: {
+            sdkVersion: '1.0.0',
+          },
         },
-      },
-      '*',
-    );
+        '*',
+      );
+    } catch {
+      // Clean up the probe listener and timeout if cross-origin framing rejects postMessage synchronously.
+      clearTimeout(timeoutId);
+      window.removeEventListener('message', handleMessage);
+      resolve(false);
+    }
   });
 }
 

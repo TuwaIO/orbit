@@ -2,7 +2,7 @@
 
 > **getConnectorTypeFromName**(`adapter`, `name`): `` `evm:${string}` `` \| `` `solana:${string}` `` \| `` `starknet:${string}` ``
 
-Defined in: [utils/getConnectorTypeFromName.ts:31](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/getConnectorTypeFromName.ts#L31)
+Defined in: utils/getConnectorTypeFromName.ts:31
 
 Generates a standardized connector type identifier from adapter type and connector name
 

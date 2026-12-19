@@ -2,7 +2,7 @@
 
 > **BaseAdapter** = `object`
 
-Defined in: [types.ts:106](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L106)
+Defined in: types.ts:106
 
 Minimal contract shared by chain adapters: explorer links plus optional name-service lookups.
 Combine it with a `key: OrbitAdapter` property to register an adapter for [selectAdapterByKey](/packages/orbit-core/functions/selectAdapterByKey.md).
@@ -13,7 +13,7 @@ Combine it with a `key: OrbitAdapter` property to register an adapter for [selec
 
 > `optional` **getAddress?**: (`name`) => `Promise`\<`string` \| `null`\>
 
-Defined in: [types.ts:120](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L120)
+Defined in: types.ts:120
 
 Optional method to resolve names to addresses
 
@@ -33,7 +33,7 @@ Optional method to resolve names to addresses
 
 > `optional` **getAvatar?**: (`name`) => `Promise`\<`string` \| `null`\>
 
-Defined in: [types.ts:117](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L117)
+Defined in: types.ts:117
 
 Optional method to get avatar for resolved names
 
@@ -53,7 +53,7 @@ Optional method to get avatar for resolved names
 
 > **getExplorerUrl**: (`url?`, `chainId?`) => `string` \| `undefined`
 
-Defined in: [types.ts:111](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L111)
+Defined in: types.ts:111
 
 Generates blockchain explorer URL
 
@@ -79,7 +79,7 @@ Explorer URL or undefined if not available
 
 > `optional` **getName?**: (`address`) => `Promise`\<`string` \| `null`\>
 
-Defined in: [types.ts:114](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L114)
+Defined in: types.ts:114
 
 Optional method to resolve ENS-like names
 

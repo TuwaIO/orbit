@@ -1,5 +1,5 @@
 import { ConnectorType } from '../types';
-import { getBrowserStorage } from './browserStorage';
+import { getBrowserStorage, safeRemoveItem, safeSetItem } from './browserStorage';
 import { getParsedStorageItem } from './getParsedStorageItem';
 
 /**
@@ -64,8 +64,8 @@ export const lastConnectedConnectorHelpers = {
     const [target, other] = remember
       ? [getBrowserStorage('localStorage'), getBrowserStorage('sessionStorage')]
       : [getBrowserStorage('sessionStorage'), getBrowserStorage('localStorage')];
-    target?.setItem(KEY, JSON.stringify({ connectorType, chainId, address }));
-    other?.removeItem(KEY);
+    safeSetItem(target, KEY, JSON.stringify({ connectorType, chainId, address }));
+    safeRemoveItem(other, KEY);
   },
 
   /**
@@ -92,7 +92,7 @@ export const lastConnectedConnectorHelpers = {
    * @returns undefined in SSR context, void in browser
    */
   removeLastConnectedConnector: () => {
-    getBrowserStorage('localStorage')?.removeItem(KEY);
-    getBrowserStorage('sessionStorage')?.removeItem(KEY);
+    safeRemoveItem(getBrowserStorage('localStorage'), KEY);
+    safeRemoveItem(getBrowserStorage('sessionStorage'), KEY);
   },
 };

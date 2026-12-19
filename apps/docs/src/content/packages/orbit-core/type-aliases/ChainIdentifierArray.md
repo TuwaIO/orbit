@@ -2,7 +2,7 @@
 
 > **ChainIdentifierArray** = readonly (`string` \| `number`)[]
 
-Defined in: [types.ts:138](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L138)
+Defined in: types.ts:138
 
 Array of chain identifiers (replaces IdentifierArray from @wallet-standard/base)
 Can contain strings, numbers, or other primitive types

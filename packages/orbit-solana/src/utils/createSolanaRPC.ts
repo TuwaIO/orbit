@@ -14,9 +14,9 @@ const rpcCache = createClientCache(createRpcOver);
 
 /**
  * Retrieves a cached RPC client for a given URL or cluster moniker.
- * If no cached client exists, it creates a new instance. Clients are cached by their URLs; a cluster without URLs in `rpcUrls` gets the
- * client it already has, otherwise one over its public endpoint. A cluster with several URLs reads the next one when one fails or
- * answers with an HTTP error, and leaves it alone for a minute.
+ * If no cached client exists, it creates a new instance. Clients are cached strictly by their resolved URLs; a cluster
+ * without URLs in `rpcUrls` resolves to its public endpoint and never reuses a private custom-URL client. A cluster with
+ * several URLs reads the next one when one fails or answers with an HTTP error, and leaves it alone for a minute.
  *
  * @param params - Object containing rpcUrlOrMoniker and optional rpcUrls map.
  * @param params.rpcUrlOrMoniker - Either a full RPC URL or a cluster moniker like 'mainnet'.

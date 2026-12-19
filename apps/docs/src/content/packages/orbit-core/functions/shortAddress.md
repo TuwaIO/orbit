@@ -2,7 +2,7 @@
 
 > **shortAddress**(`address`, `head?`, `tail?`): `string`
 
-Defined in: [utils/shortAddress.ts:14](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/shortAddress.ts#L14)
+Defined in: utils/shortAddress.ts:14
 
 An address or a hash shortened to its start and end, as wallets show it.
 

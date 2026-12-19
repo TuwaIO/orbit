@@ -2,7 +2,7 @@
 
 > **createViemClient**(`chainId`, `chains`): `PublicClient` \| `undefined`
 
-Defined in: [packages/orbit-evm/src/utils/createViemClient.ts:27](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/createViemClient.ts#L27)
+Defined in: packages/orbit-evm/src/utils/createViemClient.ts:27
 
 Creates or retrieves a cached viem Public Client for a specific chain.
 

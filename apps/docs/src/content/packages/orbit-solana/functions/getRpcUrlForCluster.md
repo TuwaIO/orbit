@@ -2,7 +2,7 @@
 
 > **getRpcUrlForCluster**(`params`): `string`
 
-Defined in: [utils/clusterHelpers.ts:39](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/clusterHelpers.ts#L39)
+Defined in: utils/clusterHelpers.ts:39
 
 Retrieves the configured RPC URL for a given cluster moniker.
 

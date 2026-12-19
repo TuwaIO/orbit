@@ -2,7 +2,7 @@
 
 > **delay**\<`T`\>(`value`, `ms`): `Promise`\<`T`\>
 
-Defined in: [utils/delay.ts:28](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/delay.ts#L28)
+Defined in: utils/delay.ts:28
 
 Ensures the global 'window' object is available (if running in a browser-like environment),
 then pauses execution for a specified duration, and finally resolves the Promise with the given value.

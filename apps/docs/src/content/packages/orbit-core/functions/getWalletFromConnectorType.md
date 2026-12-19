@@ -2,7 +2,7 @@
 
 > **getWalletFromConnectorType**(`connectorType`): `string` \| `undefined`
 
-Defined in: [utils/getWalletFromConnectorType.ts:13](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/getWalletFromConnectorType.ts#L13)
+Defined in: utils/getWalletFromConnectorType.ts:13
 
 The wallet part of a connector type.
 

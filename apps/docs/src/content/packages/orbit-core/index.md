@@ -148,7 +148,9 @@ Licensed under the **Apache-2.0 License**. See the [LICENSE](https://github.com/
 
 ## Variables
 
+- [IMPERSONATED\_ADDRESS\_STORAGE\_KEY](/packages/orbit-core/variables/IMPERSONATED_ADDRESS_STORAGE_KEY.md)
 - [IMPERSONATED\_CONNECTOR\_ID](/packages/orbit-core/variables/IMPERSONATED_CONNECTOR_ID.md)
+- [IMPERSONATED\_SOLANA\_ADDRESS\_STORAGE\_KEY](/packages/orbit-core/variables/IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY.md)
 - [impersonatedHelpers](/packages/orbit-core/variables/impersonatedHelpers.md)
 - [isInSecureIframe](/packages/orbit-core/variables/isInSecureIframe.md)
 - [~~isSafeApp~~](/packages/orbit-core/variables/isSafeApp.md)
@@ -156,6 +158,7 @@ Licensed under the **Apache-2.0 License**. See the [LICENSE](https://github.com/
 - [recentlyConnectedConnectorsListHelpers](/packages/orbit-core/variables/recentlyConnectedConnectorsListHelpers.md)
 - [SAFE\_CONNECTOR\_ID](/packages/orbit-core/variables/SAFE_CONNECTOR_ID.md)
 - [SOLANA\_CHAIN\_IDS](/packages/orbit-core/variables/SOLANA_CHAIN_IDS.md)
+- [solanaImpersonatedHelpers](/packages/orbit-core/variables/solanaImpersonatedHelpers.md)
 
 ## Functions
 
@@ -178,10 +181,13 @@ Licensed under the **Apache-2.0 License**. See the [LICENSE](https://github.com/
 - [getWalletFromConnectorType](/packages/orbit-core/functions/getWalletFromConnectorType.md)
 - [globalSingleton](/packages/orbit-core/functions/globalSingleton.md)
 - [isAddress](/packages/orbit-core/functions/isAddress.md)
+- [isEvmAddress](/packages/orbit-core/functions/isEvmAddress.md)
 - [isRecord](/packages/orbit-core/functions/isRecord.md)
 - [isSameAdapterAddress](/packages/orbit-core/functions/isSameAdapterAddress.md)
 - [isSameAddress](/packages/orbit-core/functions/isSameAddress.md)
+- [isSolanaAddress](/packages/orbit-core/functions/isSolanaAddress.md)
 - [isSolanaChain](/packages/orbit-core/functions/isSolanaChain.md)
+- [isUserRejection](/packages/orbit-core/functions/isUserRejection.md)
 - [joinUrlPath](/packages/orbit-core/functions/joinUrlPath.md)
 - [normalizeAccountAddress](/packages/orbit-core/functions/normalizeAccountAddress.md)
 - [normalizeError](/packages/orbit-core/functions/normalizeError.md)
@@ -189,6 +195,8 @@ Licensed under the **Apache-2.0 License**. See the [LICENSE](https://github.com/
 - [parseCaip19AssetId](/packages/orbit-core/functions/parseCaip19AssetId.md)
 - [parseCaip2ChainId](/packages/orbit-core/functions/parseCaip2ChainId.md)
 - [readBrowserStorage](/packages/orbit-core/functions/readBrowserStorage.md)
+- [safeRemoveItem](/packages/orbit-core/functions/safeRemoveItem.md)
+- [safeSetItem](/packages/orbit-core/functions/safeSetItem.md)
 - [selectAdapterByKey](/packages/orbit-core/functions/selectAdapterByKey.md)
 - [setChainId](/packages/orbit-core/functions/setChainId.md)
 - [shortAddress](/packages/orbit-core/functions/shortAddress.md)

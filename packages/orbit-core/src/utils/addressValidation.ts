@@ -1,29 +1,78 @@
+const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const BASE58_CHAR_VALUES = new Map<string, number>(Array.from(BASE58_ALPHABET, (char, index) => [char, index]));
+const SOLANA_PUBLIC_KEY_BYTE_LENGTH = 32;
+
 /**
- * Check if a string is a valid Ethereum address
+ * Decodes a Base58 string and returns its raw byte length, or `-1` when an invalid character is encountered.
  */
-function isEvmAddress(value: string): boolean {
-  // Check if it starts with 0x and has correct length (42 characters total)
+function getBase58DecodedByteLength(value: string): number {
+  let leadingZeros = 0;
+  while (leadingZeros < value.length && value[leadingZeros] === '1') {
+    leadingZeros += 1;
+  }
+
+  const bytes: number[] = [];
+  for (let i = leadingZeros; i < value.length; i += 1) {
+    const digit = BASE58_CHAR_VALUES.get(value[i]);
+    if (digit === undefined) {
+      return -1;
+    }
+
+    let carry = digit;
+    for (let j = 0; j < bytes.length; j += 1) {
+      carry += bytes[j] * 58;
+      bytes[j] = carry & 0xff;
+      carry >>= 8;
+    }
+
+    while (carry > 0) {
+      bytes.push(carry & 0xff);
+      carry >>= 8;
+    }
+  }
+
+  return leadingZeros + bytes.length;
+}
+
+/**
+ * Check if a string is a valid Ethereum address (20-byte `0x`-prefixed hex).
+ *
+ * @param value - Address string to validate.
+ * @returns `true` if `value` is a valid EVM address.
+ */
+export function isEvmAddress(value: string): boolean {
+  if (typeof value !== 'string') {
+    return false;
+  }
   return /^0x[a-fA-F0-9]{40}$/.test(value.trim());
 }
 
 /**
- * Check if a string is a valid Solana address (Base58 format)
+ * Check if a string is a valid Solana address (Base58-encoded 32-byte public key).
+ *
+ * @param value - Address string to validate.
+ * @returns `true` if `value` decodes from Base58 to exactly 32 bytes.
  */
-function isSolanaAddress(value: string): boolean {
-  // Solana addresses are 32-44 characters long and use Base58 encoding
-  // Base58 uses: 123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz
-  const base58Regex = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-  return base58Regex.test(value.trim());
+export function isSolanaAddress(value: string): boolean {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  const trimmed = value.trim();
+  if (trimmed.length < 32 || trimmed.length > 44) {
+    return false;
+  }
+  return getBase58DecodedByteLength(trimmed) === SOLANA_PUBLIC_KEY_BYTE_LENGTH;
 }
 
 /**
- * Universal address validation function that supports multiple blockchain formats
- * @param value - Address string to validate
- * @param type - Optional blockchain type to validate against ('evm' | 'solana' | 'auto')
- * @returns boolean indicating if the address is valid
+ * Universal address validation function that supports multiple blockchain formats.
+ *
+ * @param value - Address string to validate.
+ * @param type - Optional blockchain type to validate against (`'evm' | 'solana' | 'auto'`).
+ * @returns `true` if the address matches the requested blockchain format.
  */
 export function isAddress(value: string, type: 'evm' | 'solana' | 'auto' = 'auto'): boolean {
-  if (!value) {
+  if (typeof value !== 'string' || !value) {
     return false;
   }
 
