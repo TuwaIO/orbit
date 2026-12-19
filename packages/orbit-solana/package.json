@@ -92,7 +92,7 @@
     }
   },
   "devDependencies": {
-    "@solana/kit": "^8.6.0",
+    "@solana/kit": "^8.7.0",
     "@tuwaio/orbit-core": "workspace:^",
     "@wallet-standard/app": "^1.1.1",
     "@wallet-standard/ui-core": "^1.0.1",

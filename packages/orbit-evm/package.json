@@ -74,9 +74,9 @@
   },
   "devDependencies": {
     "@tuwaio/orbit-core": "workspace:^",
-    "@wagmi/core": "^3.6.9",
+    "@wagmi/core": "^3.6.10",
     "tsup": "^9.0.0",
     "typescript": "6.0.3",
-    "viem": "^2.57.20"
+    "viem": "^2.58.14"
   }
 }
