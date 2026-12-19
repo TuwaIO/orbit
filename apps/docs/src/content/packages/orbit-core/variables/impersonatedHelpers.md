@@ -2,9 +2,9 @@
 
 > `const` **impersonatedHelpers**: `object`
 
-Defined in: [utils/impersonatedHelpers.ts:14](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/impersonatedHelpers.ts#L14)
+Defined in: utils/impersonatedHelpers.ts:92
 
-Helper utilities for managing impersonated wallet addresses
+Helper utilities for managing impersonated wallet addresses.
 
 ## Type Declaration
 
@@ -12,48 +12,89 @@ Helper utilities for managing impersonated wallet addresses
 
 > **getImpersonated**: () => `string` \| `null` \| `undefined`
 
-Retrieves the current impersonated address from localStorage
+Retrieves the current impersonated address from `localStorage`.
 
 #### Returns
 
 `string` \| `null` \| `undefined`
 
-The impersonated address or undefined if not set or in SSR context
+The impersonated address, `null` if not set, or `undefined` in SSR context.
 
 #### Example
 
 ```typescript
-// Get current impersonated address
 const address = impersonatedHelpers.getImpersonated();
-if (address) {
-  console.log('Currently impersonating:', address);
-}
 ```
+
+### getImpersonatedEvm
+
+> **getImpersonatedEvm**: () => `string` \| `null` \| `undefined`
+
+Retrieves the current EVM impersonated address from `localStorage` only when it is a valid
+`0x`-prefixed 20-byte hex address. Rejects Solana or malformed strings by returning `null`.
+
+#### Returns
+
+`string` \| `null` \| `undefined`
+
+The validated EVM address, `null` if unset or invalid, or `undefined` in SSR context.
+
+### getImpersonatedSolana
+
+> **getImpersonatedSolana**: () => `string` \| `null` \| `undefined` = `solanaImpersonatedHelpers.getImpersonated`
+
+Retrieves the current Solana impersonated address if it is a valid 32-byte Base58 public key.
+
+#### Returns
+
+`string` \| `null` \| `undefined`
+
+The validated Solana address, `null` if unset or invalid, or `undefined` in SSR.
 
 ### impersonatedAddress
 
 > **impersonatedAddress**: `string`
 
-Currently impersonated address from localStorage
-Returns empty string if not set or in SSR context
+Currently impersonated address from `localStorage`.
+Returns empty string if not set or in SSR context.
 
-### removeImpersonated
+### removeAllImpersonated
 
-> **removeImpersonated**: () => `void` \| `undefined`
+> **removeAllImpersonated**: () => `void`
 
-Removes the impersonated address from localStorage.
+Removes both the EVM and Solana impersonated addresses from `localStorage`.
 
 #### Returns
 
-`void` \| `undefined`
+`void`
 
-undefined in SSR context, void in browser
+### removeImpersonated
+
+> **removeImpersonated**: () => `void`
+
+Removes the EVM impersonated address from `localStorage`.
+
+#### Returns
+
+`void`
+
+`undefined` in SSR context, `void` in browser.
+
+### removeImpersonatedSolana
+
+> **removeImpersonatedSolana**: () => `void` = `solanaImpersonatedHelpers.removeImpersonated`
+
+Removes the Solana impersonated address from `localStorage`.
+
+#### Returns
+
+`void`
 
 ### setImpersonated
 
-> **setImpersonated**: (`address`) => `void` \| `undefined`
+> **setImpersonated**: (`address`) => `void`
 
-Stores an impersonated address in localStorage
+Stores an EVM impersonated address in `localStorage`.
 
 #### Parameters
 
@@ -61,24 +102,59 @@ Stores an impersonated address in localStorage
 
 `string`
 
-Ethereum or Solana address to impersonate
+Ethereum address to impersonate.
 
 #### Returns
 
-`void` \| `undefined`
+`void`
 
-undefined in SSR context, void in browser
+`undefined` in SSR context, `void` in browser.
 
 #### Example
 
 ```typescript
-// Set impersonated address
 impersonatedHelpers.setImpersonated('0x1234...5678');
 ```
 
+### setImpersonatedSolana
+
+> **setImpersonatedSolana**: (`address`) => `void` = `solanaImpersonatedHelpers.setImpersonated`
+
+Validates and stores a Solana Base58 32-byte impersonated address under the dedicated
+Solana storage key (`'satellite-connect:impersonatedSolanaAddress'`).
+
+#### Parameters
+
+##### address
+
+`string`
+
+Solana Base58 public key to impersonate.
+
+#### Returns
+
+`void`
+
+#### Throws
+
+When `address` is not a valid 32-byte Base58 Solana address.
+
+### SOLANA\_STORAGE\_KEY
+
+> **SOLANA\_STORAGE\_KEY**: `string` = `IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY`
+
+Local storage key used for the Solana impersonated address.
+
+### STORAGE\_KEY
+
+> **STORAGE\_KEY**: `string` = `IMPERSONATED_ADDRESS_STORAGE_KEY`
+
+Local storage key used for the EVM impersonated address.
+
 ## Remarks
 
-These utilities are primarily used for development and testing purposes.
-They provide a way to simulate different wallet addresses without actually connecting a wallet.
-All data is stored in localStorage with the 'satellite-connect:impersonatedAddress' key.
+These utilities are used for development, testing, and view-only inspection.
+EVM impersonated addresses are stored under `'satellite-connect:impersonatedAddress'`;
+Solana impersonated addresses are stored separately under
+`'satellite-connect:impersonatedSolanaAddress'` (also exposed via [solanaImpersonatedHelpers](/packages/orbit-core/variables/solanaImpersonatedHelpers.md)).
 Functions are safe to use in both browser and SSR environments.

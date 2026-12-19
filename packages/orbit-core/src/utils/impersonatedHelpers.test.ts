@@ -127,4 +127,40 @@ describe('impersonatedHelpers & solanaImpersonatedHelpers', () => {
     expect(solanaImpersonatedHelpers.setImpersonated(VALID_SOLANA)).toBeUndefined();
     expect(solanaImpersonatedHelpers.removeImpersonated()).toBeUndefined();
   });
+
+  it('catches QuotaExceededError and SecurityError on write/remove and continues removeAllImpersonated', () => {
+    const quotaError = () => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    };
+    const securityError = () => {
+      throw new DOMException('Access denied', 'SecurityError');
+    };
+
+    const removeItem = vi.fn((key: string) => {
+      if (key === IMPERSONATED_ADDRESS_STORAGE_KEY) {
+        securityError();
+      }
+      delete store[key];
+    });
+
+    store[IMPERSONATED_ADDRESS_STORAGE_KEY] = VALID_EVM;
+    store[IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY] = VALID_SOLANA;
+
+    vi.stubGlobal('window', {
+      localStorage: {
+        ...localStorageMock,
+        setItem: vi.fn(quotaError),
+        removeItem,
+      },
+    });
+
+    expect(() => impersonatedHelpers.setImpersonated(VALID_EVM)).not.toThrow();
+    expect(() => solanaImpersonatedHelpers.setImpersonated(VALID_SOLANA)).not.toThrow();
+    expect(() => impersonatedHelpers.removeImpersonated()).not.toThrow();
+    expect(() => impersonatedHelpers.removeAllImpersonated()).not.toThrow();
+    // An error removing the EVM key must not abort clearing the Solana key.
+    expect(removeItem).toHaveBeenCalledWith(IMPERSONATED_ADDRESS_STORAGE_KEY);
+    expect(removeItem).toHaveBeenCalledWith(IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY);
+    expect(store[IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY]).toBeUndefined();
+  });
 });

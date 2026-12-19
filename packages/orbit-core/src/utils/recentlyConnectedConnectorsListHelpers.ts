@@ -1,5 +1,5 @@
 import { ConnectorType } from '../types';
-import { getBrowserStorage } from './browserStorage';
+import { getBrowserStorage, safeRemoveItem, safeSetItem } from './browserStorage';
 import { getParsedStorageItem } from './getParsedStorageItem';
 import type { WalletMemoryOptions } from './lastConnectedConnectorHelpers';
 
@@ -30,7 +30,7 @@ const readList = (area: 'localStorage' | 'sessionStorage') =>
   getParsedStorageItem<RecentlyConnectedConnectorsList>(LIST_KEY, area) ?? ({} as RecentlyConnectedConnectorsList);
 
 const writeList = (area: 'localStorage' | 'sessionStorage', list: RecentlyConnectedConnectorsList) =>
-  getBrowserStorage(area)?.setItem(LIST_KEY, JSON.stringify(list));
+  safeSetItem(getBrowserStorage(area), LIST_KEY, JSON.stringify(list));
 
 const without = (list: RecentlyConnectedConnectorsList, connectorType: ConnectorType) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -112,7 +112,7 @@ export const recentlyConnectedConnectorsListHelpers = {
    * ```
    */
   setRecentlyConnectedConnectorsList: (connectors: RecentlyConnectedConnectorsList) =>
-    getBrowserStorage()?.setItem(LIST_KEY, JSON.stringify(connectors)),
+    safeSetItem(getBrowserStorage(), LIST_KEY, JSON.stringify(connectors)),
 
   /**
    * Retrieves the current recently connected connectors list from localStorage.
@@ -342,5 +342,5 @@ export const recentlyConnectedConnectorsListHelpers = {
    * recentlyConnectedConnectorsListHelpers.removeRecentlyConnectedConnectorsList();
    * ```
    */
-  removeRecentlyConnectedConnectorsList: () => getBrowserStorage()?.removeItem(LIST_KEY),
+  removeRecentlyConnectedConnectorsList: () => safeRemoveItem(getBrowserStorage(), LIST_KEY),
 };

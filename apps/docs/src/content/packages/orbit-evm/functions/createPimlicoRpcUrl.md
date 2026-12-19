@@ -2,7 +2,7 @@
 
 > **createPimlicoRpcUrl**(`config`): `string`
 
-Defined in: [packages/orbit-evm/src/utils/bundlerUtils.ts:161](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/bundlerUtils.ts#L161)
+Defined in: packages/orbit-evm/src/utils/bundlerUtils.ts:161
 
 Creates and caches a Pimlico RPC URL based on provided configuration.
 

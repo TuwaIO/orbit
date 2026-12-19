@@ -95,8 +95,19 @@ describe('formatBaseUnits', () => {
     }
   });
 
-  it('returns undefined when decimals is not a non-negative safe integer', () => {
-    for (const decimals of [-1, -2, 1.5, 0.1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
+  it('returns undefined when decimals is not a bounded non-negative safe integer', () => {
+    for (const decimals of [
+      -1,
+      -2,
+      1.5,
+      0.1,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      Number.MAX_SAFE_INTEGER + 1,
+      1001,
+      1e9,
+    ]) {
       expect(formatBaseUnits('100', decimals)).toBeUndefined();
     }
   });

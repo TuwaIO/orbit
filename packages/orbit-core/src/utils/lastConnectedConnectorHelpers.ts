@@ -1,5 +1,5 @@
 import { ConnectorType } from '../types';
-import { getBrowserStorage } from './browserStorage';
+import { getBrowserStorage, safeRemoveItem, safeSetItem } from './browserStorage';
 import { getParsedStorageItem } from './getParsedStorageItem';
 
 /**
@@ -29,23 +29,6 @@ const KEY = 'orbit-core:lastConnectedConnector';
 const readLast = () =>
   getParsedStorageItem<LastConnectedConnector>(KEY, 'sessionStorage') ??
   getParsedStorageItem<LastConnectedConnector>(KEY);
-
-const safeSetItem = (storage: Storage | null, key: string, value: string) => {
-  // Persisting the last wallet is best-effort: full or restricted browser storage must not crash connect flows.
-  try {
-    storage?.setItem(key, value);
-  } catch {
-    // Ignore QuotaExceededError / SecurityError from browser storage.
-  }
-};
-
-const safeRemoveItem = (storage: Storage | null, key: string) => {
-  try {
-    storage?.removeItem(key);
-  } catch {
-    // Ignore SecurityError or other storage access failures.
-  }
-};
 
 /**
  * Helper utilities for managing the last connected wallet state

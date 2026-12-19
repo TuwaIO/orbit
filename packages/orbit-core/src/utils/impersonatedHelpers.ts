@@ -1,5 +1,5 @@
 import { isEvmAddress, isSolanaAddress } from './addressValidation';
-import { getBrowserStorage, readBrowserStorage } from './browserStorage';
+import { getBrowserStorage, readBrowserStorage, safeRemoveItem, safeSetItem } from './browserStorage';
 
 /**
  * Local storage key for the EVM impersonated address.
@@ -59,7 +59,7 @@ export const solanaImpersonatedHelpers = {
     if (!isSolanaAddress(trimmed)) {
       throw new Error('Invalid Solana impersonated address.');
     }
-    return getBrowserStorage()?.setItem(IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY, trimmed);
+    safeSetItem(getBrowserStorage(), IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY, trimmed);
   },
 
   /**
@@ -76,7 +76,7 @@ export const solanaImpersonatedHelpers = {
    *
    * @returns `undefined` in SSR or blocked-storage contexts, `void` in the browser.
    */
-  removeImpersonated: () => getBrowserStorage()?.removeItem(IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY),
+  removeImpersonated: () => safeRemoveItem(getBrowserStorage(), IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY),
 };
 
 /**
@@ -113,7 +113,7 @@ export const impersonatedHelpers = {
    * @param address - Ethereum address to impersonate.
    * @returns `undefined` in SSR context, `void` in browser.
    */
-  setImpersonated: (address: string) => getBrowserStorage()?.setItem(IMPERSONATED_ADDRESS_STORAGE_KEY, address),
+  setImpersonated: (address: string) => safeSetItem(getBrowserStorage(), IMPERSONATED_ADDRESS_STORAGE_KEY, address),
 
   /**
    * Retrieves the current impersonated address from `localStorage`.
@@ -141,7 +141,7 @@ export const impersonatedHelpers = {
    *
    * @returns `undefined` in SSR context, `void` in browser.
    */
-  removeImpersonated: () => getBrowserStorage()?.removeItem(IMPERSONATED_ADDRESS_STORAGE_KEY),
+  removeImpersonated: () => safeRemoveItem(getBrowserStorage(), IMPERSONATED_ADDRESS_STORAGE_KEY),
 
   /**
    * Validates and stores a Solana Base58 32-byte impersonated address under the dedicated
@@ -168,7 +168,9 @@ export const impersonatedHelpers = {
    * Removes both the EVM and Solana impersonated addresses from `localStorage`.
    */
   removeAllImpersonated: () => {
-    getBrowserStorage()?.removeItem(IMPERSONATED_ADDRESS_STORAGE_KEY);
-    getBrowserStorage()?.removeItem(IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY);
+    // Remove each key independently via safeRemoveItem so a SecurityError on EVM cleanup never aborts Solana cleanup.
+    const storage = getBrowserStorage();
+    safeRemoveItem(storage, IMPERSONATED_ADDRESS_STORAGE_KEY);
+    safeRemoveItem(storage, IMPERSONATED_SOLANA_ADDRESS_STORAGE_KEY);
   },
 };

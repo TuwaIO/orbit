@@ -143,4 +143,17 @@ describe('detectSafeApp', () => {
     await vi.advanceTimersByTimeAsync(50);
     await expect(pending).resolves.toBe(false);
   });
+
+  it('resolves false and cleans up listeners when window.parent.postMessage throws synchronously', async () => {
+    vi.useFakeTimers();
+    const { mockWindow, parent } = stubIframeWindow();
+    parent.postMessage.mockImplementation(() => {
+      throw new DOMException('Blocked cross-origin frame', 'SecurityError');
+    });
+
+    await expect(detectSafeApp(1000)).resolves.toBe(false);
+    expect(mockWindow.addEventListener).toHaveBeenCalledTimes(1);
+    expect(mockWindow.removeEventListener).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

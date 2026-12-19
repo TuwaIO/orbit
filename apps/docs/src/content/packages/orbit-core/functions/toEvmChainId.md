@@ -2,7 +2,7 @@
 
 > **toEvmChainId**(`chainId`): `number` \| `undefined`
 
-Defined in: [utils/caip.ts:85](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/caip.ts#L85)
+Defined in: utils/caip.ts:85
 
 Reads the EVM chain number from an `eip155` CAIP-2 chain ID, a decimal string or a number: the reverse of
 [toCaip2ChainId](/packages/orbit-core/functions/toCaip2ChainId.md) for EVM chains.

@@ -2,7 +2,7 @@
 
 > **getSolanaChainId**(`chainId`): `string` \| `undefined`
 
-Defined in: [utils/solanaChainIds.ts:73](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/solanaChainIds.ts#L73)
+Defined in: utils/solanaChainIds.ts:73
 
 Returns the CAIP-2 chain ID of a Solana chain identifier in any form accepted by [getSolanaCluster](/packages/orbit-core/functions/getSolanaCluster.md): the
 genesis-hash ID from [SOLANA\_CHAIN\_IDS](/packages/orbit-core/variables/SOLANA_CHAIN_IDS.md) for the public clusters, and `solana:localnet` for `localnet`, which

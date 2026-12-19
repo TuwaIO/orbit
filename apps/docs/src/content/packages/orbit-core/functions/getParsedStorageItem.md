@@ -2,7 +2,7 @@
 
 > **getParsedStorageItem**\<`ReturnType`\>(`key`, `area?`): `ReturnType` \| `undefined`
 
-Defined in: [utils/getParsedStorageItem.ts:11](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/getParsedStorageItem.ts#L11)
+Defined in: utils/getParsedStorageItem.ts:11
 
 Internal function for safely retrieving and parsing data from localStorage or sessionStorage.
 

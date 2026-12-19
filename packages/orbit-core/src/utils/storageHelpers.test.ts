@@ -213,5 +213,47 @@ describe('storageHelpers', () => {
       recentlyConnectedConnectorsListHelpers.removeConnectorsOlderThan(150);
       expect(recentlyConnectedConnectorsListHelpers.getConnectorCount()).toBe(0);
     });
+
+    it('catches QuotaExceededError and SecurityError on writes and removals', () => {
+      const quotaError = () => {
+        throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      };
+      const securityError = () => {
+        throw new DOMException('Access denied', 'SecurityError');
+      };
+
+      store[recentlyConnectedConnectorsListHelpers.STORAGE_KEY] = JSON.stringify({
+        'evm:metamask': data('0x1', 100),
+      });
+      session[recentlyConnectedConnectorsListHelpers.STORAGE_KEY] = JSON.stringify({
+        'evm:metamask': data('0x1', 100),
+      });
+
+      vi.stubGlobal('window', {
+        localStorage: {
+          ...localStorageMock,
+          setItem: vi.fn(quotaError),
+          removeItem: vi.fn(securityError),
+        },
+        sessionStorage: {
+          ...sessionStorageMock,
+          setItem: vi.fn(quotaError),
+          removeItem: vi.fn(securityError),
+        },
+      });
+
+      expect(() =>
+        recentlyConnectedConnectorsListHelpers.setRecentlyConnectedConnectorsList({
+          'evm:metamask': data('0x1', 100),
+        }),
+      ).not.toThrow();
+      expect(() => recentlyConnectedConnectorsListHelpers.addConnector('evm:metamask', data('0x1', 200))).not.toThrow();
+      expect(() =>
+        recentlyConnectedConnectorsListHelpers.addConnector('evm:metamask', data('0x1', 200), { remember: false }),
+      ).not.toThrow();
+      expect(() => recentlyConnectedConnectorsListHelpers.removeConnector('evm:metamask')).not.toThrow();
+      expect(() => recentlyConnectedConnectorsListHelpers.removeConnectorsOlderThan(150)).not.toThrow();
+      expect(() => recentlyConnectedConnectorsListHelpers.removeRecentlyConnectedConnectorsList()).not.toThrow();
+    });
   });
 });

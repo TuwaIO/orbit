@@ -66,14 +66,21 @@ describe('a browser that blocks storage', () => {
     expect(impersonatedHelpers.impersonatedAddress).toBe('');
   });
 
-  it('still reports a full storage: a lost write must not pass as saved', async () => {
+  it('handles a full or write-restricted storage without crashing connect/disconnect flows', async () => {
     const full = () => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
     };
-    vi.stubGlobal('window', pageWindow({ localStorage: { value: { getItem: () => null, setItem: full } } }));
+    const denied = () => {
+      throw new DOMException('Access denied', 'SecurityError');
+    };
+    vi.stubGlobal(
+      'window',
+      pageWindow({ localStorage: { value: { getItem: () => null, setItem: full, removeItem: denied } } }),
+    );
     const { impersonatedHelpers } = await import('../index');
 
-    expect(() => impersonatedHelpers.setImpersonated('0x1')).toThrow('Quota exceeded');
+    expect(() => impersonatedHelpers.setImpersonated('0x1')).not.toThrow();
+    expect(() => impersonatedHelpers.removeAllImpersonated()).not.toThrow();
   });
 });
 

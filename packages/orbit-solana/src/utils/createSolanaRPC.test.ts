@@ -65,9 +65,9 @@ describe('createSolanaRPC', () => {
     const defaultClient = createSolanaRPC({ rpcUrlOrMoniker: 'devnet' });
     expect(defaultClient).not.toBe(own);
     expect(createSolanaRPC({ rpcUrlOrMoniker: 'devnet', rpcUrls: { devnet: [] } })).toBe(defaultClient);
-    expect(createSolanaRPC({ rpcUrlOrMoniker: 'devnet', rpcUrls: { devnet: 'https://private.example/?api-key=secret' } })).toBe(
-      own,
-    );
+    expect(
+      createSolanaRPC({ rpcUrlOrMoniker: 'devnet', rpcUrls: { devnet: 'https://private.example/?api-key=secret' } }),
+    ).toBe(own);
     expect(createSolanaRPC({ rpcUrlOrMoniker: 'testnet' })).not.toBe(own);
   });
 

@@ -72,16 +72,23 @@ export async function detectSafeApp(timeout = 1000): Promise<boolean> {
 
     window.addEventListener('message', handleMessage);
 
-    window.parent.postMessage(
-      {
-        id: requestId,
-        method: 'getSafeInfo',
-        env: {
-          sdkVersion: '1.0.0',
+    try {
+      window.parent.postMessage(
+        {
+          id: requestId,
+          method: 'getSafeInfo',
+          env: {
+            sdkVersion: '1.0.0',
+          },
         },
-      },
-      '*',
-    );
+        '*',
+      );
+    } catch {
+      // Clean up the probe listener and timeout if cross-origin framing rejects postMessage synchronously.
+      clearTimeout(timeoutId);
+      window.removeEventListener('message', handleMessage);
+      resolve(false);
+    }
   });
 }
 
