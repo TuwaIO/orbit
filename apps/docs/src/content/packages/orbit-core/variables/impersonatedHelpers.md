@@ -2,7 +2,7 @@
 
 > `const` **impersonatedHelpers**: `object`
 
-Defined in: utils/impersonatedHelpers.ts:92
+Defined in: [utils/impersonatedHelpers.ts:92](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/impersonatedHelpers.ts#L92)
 
 Helper utilities for managing impersonated wallet addresses.
 

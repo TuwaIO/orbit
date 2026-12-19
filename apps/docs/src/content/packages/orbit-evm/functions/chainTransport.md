@@ -2,7 +2,7 @@
 
 > **chainTransport**(`chain`): `Transport`
 
-Defined in: packages/orbit-evm/src/utils/chainTransport.ts:29
+Defined in: [packages/orbit-evm/src/utils/chainTransport.ts:29](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/chainTransport.ts#L29)
 
 The viem transport of a chain over the default RPC URLs of its definition (`rpcUrls.default.http`): a read goes to the next URL when
 one does not answer.

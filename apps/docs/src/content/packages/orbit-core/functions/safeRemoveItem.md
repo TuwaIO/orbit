@@ -2,7 +2,7 @@
 
 > **safeRemoveItem**(`storage`, `key`): `void`
 
-Defined in: utils/browserStorage.ts:57
+Defined in: [utils/browserStorage.ts:57](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/browserStorage.ts#L57)
 
 Removes a key from browser storage without throwing when storage access is denied.
 

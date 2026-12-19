@@ -2,7 +2,7 @@
 
 > **createSolanaClientWithCache**(`params`): [`SolanaClient`](/packages/orbit-solana/interfaces/SolanaClient.md)
 
-Defined in: utils/createSolanaClientWithCache.ts:64
+Defined in: [utils/createSolanaClientWithCache.ts:64](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/createSolanaClientWithCache.ts#L64)
 
 Creates or retrieves a cached Solana RPC client instance
 

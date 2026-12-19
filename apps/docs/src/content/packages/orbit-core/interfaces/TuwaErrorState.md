@@ -1,6 +1,6 @@
 # TuwaErrorState
 
-Defined in: utils/normalizeError.ts:11
+Defined in: [utils/normalizeError.ts:11](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/normalizeError.ts#L11)
 
 Normalized error state that is safe for Zustand persistence.
 - `message`: User-friendly error message for display
@@ -12,7 +12,7 @@ Normalized error state that is safe for Zustand persistence.
 
 > **message**: `string`
 
-Defined in: utils/normalizeError.ts:12
+Defined in: [utils/normalizeError.ts:12](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/normalizeError.ts#L12)
 
 ***
 
@@ -20,4 +20,4 @@ Defined in: utils/normalizeError.ts:12
 
 > **raw**: `Record`\<`string`, `unknown`\>
 
-Defined in: utils/normalizeError.ts:13
+Defined in: [utils/normalizeError.ts:13](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/normalizeError.ts#L13)

@@ -2,7 +2,7 @@
 
 > **getAvatar**(`name`, `chains`, `options?`): `Promise`\<`string` \| `null`\>
 
-Defined in: packages/orbit-evm/src/utils/ensUtils.ts:84
+Defined in: [packages/orbit-evm/src/utils/ensUtils.ts:84](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/ensUtils.ts#L84)
 
 Fetches the avatar URL for a given ENS name from the Ethereum Mainnet, with `ensAvatar` only: by default nothing is
 looked up and the answer is `null`. Includes caching for performance. The first lookup loads the ENS normalization

@@ -2,7 +2,7 @@
 
 > `const` **SOLANA\_CHAIN\_IDS**: `object`
 
-Defined in: utils/solanaChainIds.ts:8
+Defined in: [utils/solanaChainIds.ts:8](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/solanaChainIds.ts#L8)
 
 CAIP-2 chain IDs of the public Solana clusters. By CAIP-30, the reference is the first 32 characters of the base58
 genesis hash of the cluster.

@@ -2,7 +2,7 @@
 
 > `const` **isSafeApp**: `boolean` = `isInSecureIframe`
 
-Defined in: utils/isSafeApp.ts:106
+Defined in: [utils/isSafeApp.ts:106](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/isSafeApp.ts#L106)
 
 ## Deprecated
 

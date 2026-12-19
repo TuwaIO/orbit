@@ -2,7 +2,7 @@
 
 > **getSolanaClusters**(`solanaRPCUrls?`, `chains?`): `string`[]
 
-Defined in: utils/chainsUtils.ts:64
+Defined in: [utils/chainsUtils.ts:64](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/chainsUtils.ts#L64)
 
 Resolves the Solana clusters an app can use.
 

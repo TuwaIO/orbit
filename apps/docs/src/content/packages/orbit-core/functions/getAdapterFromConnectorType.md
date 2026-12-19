@@ -2,7 +2,7 @@
 
 > **getAdapterFromConnectorType**(`connectorType`): [`OrbitAdapter`](/packages/orbit-core/enumerations/OrbitAdapter.md)
 
-Defined in: utils/getAdapterFromConnectorType.ts:25
+Defined in: [utils/getAdapterFromConnectorType.ts:25](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/getAdapterFromConnectorType.ts#L25)
 
 Extracts the adapter type from a connector type string
 

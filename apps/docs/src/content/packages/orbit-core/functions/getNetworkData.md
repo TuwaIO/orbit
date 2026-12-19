@@ -2,7 +2,7 @@
 
 > **getNetworkData**(`adapter`): \{ `chain`: \{ `chainId`: `number`; `name`: `string`; \}; `links`: \{ `about`: `string`; `aboutNetwork`: `string`; `choseWallet`: `string`; \}; \} \| \{ `chain`: \{ `chainId`: `"solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"`; `name`: `string`; \}; `links`: \{ `about`: `string`; `aboutNetwork`: `string`; `choseWallet`: `string`; \}; \} \| `undefined`
 
-Defined in: utils/getNetworkData.ts:13
+Defined in: [utils/getNetworkData.ts:13](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/getNetworkData.ts#L13)
 
 Returns the default network and educational links for an adapter, e.g. to render a
 "What is a wallet?" section in a connect modal.

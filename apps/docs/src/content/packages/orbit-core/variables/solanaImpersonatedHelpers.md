@@ -2,7 +2,7 @@
 
 > `const` **solanaImpersonatedHelpers**: `object`
 
-Defined in: utils/impersonatedHelpers.ts:40
+Defined in: [utils/impersonatedHelpers.ts:40](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/impersonatedHelpers.ts#L40)
 
 Helper utilities for managing a Solana view-only impersonated wallet address.
 

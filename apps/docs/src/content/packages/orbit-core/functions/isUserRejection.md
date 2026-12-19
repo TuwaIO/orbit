@@ -2,7 +2,7 @@
 
 > **isUserRejection**(`error`): `boolean`
 
-Defined in: utils/isUserRejection.ts:79
+Defined in: [utils/isUserRejection.ts:79](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/isUserRejection.ts#L79)
 
 Determines whether an error represents an explicit user rejection or cancellation in a wallet prompt.
 

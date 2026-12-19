@@ -2,7 +2,7 @@
 
 > **isAddress**(`value`, `type?`): `boolean`
 
-Defined in: utils/addressValidation.ts:74
+Defined in: [utils/addressValidation.ts:74](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/addressValidation.ts#L74)
 
 Universal address validation function that supports multiple blockchain formats.
 

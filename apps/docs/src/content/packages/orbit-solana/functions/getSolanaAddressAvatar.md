@@ -2,7 +2,7 @@
 
 > **getSolanaAddressAvatar**(`addressOrDomain`, `options?`): `Promise`\<`string`\>
 
-Defined in: utils/getSolanaAddressAvatar.ts:131
+Defined in: [utils/getSolanaAddressAvatar.ts:131](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/getSolanaAddressAvatar.ts#L131)
 
 Returns the avatar of a Solana address or an SNS domain.
 

@@ -1,6 +1,6 @@
 # EnsAvatarOptions
 
-Defined in: packages/orbit-evm/src/utils/ensUtils.ts:63
+Defined in: [packages/orbit-evm/src/utils/ensUtils.ts:63](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/ensUtils.ts#L63)
 
 Options of [getAvatar](/packages/orbit-evm/functions/getAvatar.md).
 
@@ -10,7 +10,7 @@ Options of [getAvatar](/packages/orbit-evm/functions/getAvatar.md).
 
 > `optional` **ensAvatar?**: `boolean`
 
-Defined in: packages/orbit-evm/src/utils/ensUtils.ts:70
+Defined in: [packages/orbit-evm/src/utils/ensUtils.ts:70](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/ensUtils.ts#L70)
 
 Look the avatar up: viem reads the `avatar` record of the name over the RPC of Ethereum Mainnet, then fetches what
 the record points to from any host it names (an image, the metadata of an NFT, an IPFS or Arweave gateway), and
