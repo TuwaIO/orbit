@@ -48,6 +48,9 @@ describe('addressValidation', () => {
       expect(isAddress('', 'solana')).toBe(false);
       // Valid Base58 characters within 32..44 chars that do NOT decode to 32 bytes
       expect(isSolanaAddress('z'.repeat(44))).toBe(false);
+      expect(isAddress('z'.repeat(44), 'solana')).toBe(false);
+      expect(isSolanaAddress('1'.repeat(44))).toBe(false);
+      expect(isAddress('1'.repeat(44), 'solana')).toBe(false);
       expect(isSolanaAddress('2'.repeat(32))).toBe(false);
       expect(isSolanaAddress('1'.repeat(33))).toBe(false);
       // 2^256 (33 bytes)

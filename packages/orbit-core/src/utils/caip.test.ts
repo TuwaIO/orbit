@@ -104,6 +104,32 @@ describe('caip', () => {
       expect(formatCaip10AccountId(1, USDC_MINT)).toBeUndefined();
       expect(formatCaip10AccountId('devnet', USDC_BASE)).toBeUndefined();
       expect(parseCaip10AccountId('eip155:8453')).toBeUndefined();
+      expect(parseCaip10AccountId(`${SOL_MAINNET}:${'1'.repeat(44)}`)).toBeUndefined();
+      expect(parseCaip10AccountId(`${SOL_MAINNET}:${'z'.repeat(44)}`)).toBeUndefined();
+    });
+
+    it('rejects surrounding whitespace and CR/LF in eip155 account IDs', () => {
+      for (const value of [
+        `eip155:1: ${USDC_BASE}`,
+        `eip155:1:${USDC_BASE} `,
+        `eip155:1: ${USDC_BASE}\r`,
+        `eip155:1:${USDC_BASE}\n`,
+        `eip155:1:\t${USDC_BASE}`,
+      ]) {
+        expect(parseCaip10AccountId(value)).toBeUndefined();
+      }
+    });
+
+    it('rejects surrounding whitespace and CR/LF in solana account IDs', () => {
+      for (const value of [
+        `${SOL_MAINNET}: ${USDC_MINT}`,
+        `${SOL_MAINNET}:${USDC_MINT} `,
+        `${SOL_MAINNET}: ${USDC_MINT}\r`,
+        `${SOL_MAINNET}:${USDC_MINT}\n`,
+        `${SOL_MAINNET}:${USDC_MINT}\t`,
+      ]) {
+        expect(parseCaip10AccountId(value)).toBeUndefined();
+      }
     });
   });
 
