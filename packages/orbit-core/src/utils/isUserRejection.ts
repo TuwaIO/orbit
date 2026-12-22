@@ -15,7 +15,7 @@ const LEDGER_REFUSED_STATUS = 27013;
 
 /** Words that name the user, or that only a wallet says: a refusal wherever they stand in the text. */
 const USER_REJECTION_PATTERNS: readonly RegExp[] = [
-  /\buser\s+(?:rejected|denied|declined|cancell?ed|refused)\b/i,
+  /\buser\s+(?:rejected|denied|declined|cancell?ed|refused|disapproved)\b/i,
   /\b(?:rejected|denied|declined|cancell?ed|refused)\s+by\s+(?:the\s+)?user\b/i,
   /\bdenied\s+(?:message|transaction)\s+signature\b/i,
   /\bconditions?\s+of\s+use\s+not\s+satisfied\b/i,
@@ -29,7 +29,7 @@ const USER_REJECTION_PATTERNS: readonly RegExp[] = [
  * the error carries a code of a node.
  */
 const SHORT_WALLET_REFUSAL =
-  /^\s*(?:approval\s+denied|request\s+was\s+rejected|transaction\s+(?:was\s+)?rejected)\s*[.!]?\s*$/i;
+  /^\s*(?:approval\s+denied|(?:request|transaction)\s+(?:was\s+)?(?:rejected|denied|declined|cancell?ed))\s*[.!]?\s*$/i;
 
 /** The codes JSON-RPC reserves for servers, ERC-4337 bundlers included. The -1 of viem is none: it means "no code". */
 const NODE_CODE_MIN = -32768;

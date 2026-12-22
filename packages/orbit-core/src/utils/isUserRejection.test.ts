@@ -156,6 +156,28 @@ describe('isUserRejection', () => {
     expect(isUserRejection(safe)).toBe(true);
   });
 
+  it.each([
+    'Request rejected',
+    'Request denied',
+    'Request declined.',
+    'request was cancelled',
+    'Request canceled',
+    'Transaction denied',
+    'Transaction declined',
+    'Transaction was cancelled',
+    'Transaction canceled',
+  ])('knows the short words of wallets, and those of nodes from them: %s', (words) => {
+    expect(isUserRejection(new Error(words))).toBe(true);
+    expect(isUserRejection(normalizeError(new Error(words)))).toBe(true);
+    expect(isUserRejection({ code: -32000, message: words })).toBe(false);
+    expect(isUserRejection(new Error(`${words}: too many requests`))).toBe(false);
+  });
+
+  it('knows the networks and methods of WalletConnect the user did not allow', () => {
+    expect(isUserRejection({ code: 5001, message: 'User disapproved requested chains' })).toBe(true);
+    expect(isUserRejection(new Error('User disapproved requested json-rpc methods'))).toBe(true);
+  });
+
   it('takes a refusal that names the user, also when the wallet answers with a code of a node', () => {
     expect(isUserRejection({ code: -32603, message: 'User rejected the request.' })).toBe(true);
     expect(isUserRejection({ code: -32000, message: 'transaction rejected by the user' })).toBe(true);
