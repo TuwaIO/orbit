@@ -113,4 +113,51 @@ describe('isUserRejection', () => {
     expect(isUserRejection({ code: 4902, message: 'Unrecognized chain ID' })).toBe(false);
     expect(isUserRejection(new Error('Request rejected by server: 500'))).toBe(false);
   });
+
+  // A node, a bundler and a sequencer "reject" transactions too. Read as the refusal of the user, such an answer is
+  // hidden from them: the button of a transaction stays silent and the page says "you declined it in the wallet"
+  it.each([
+    [
+      'ERC-4337 -32500',
+      { code: -32500, message: "transaction rejected by entryPoint's simulateValidation, AA21 didn't pay prefund" },
+    ],
+    ['ERC-4337 -32501', { code: -32501, message: "transaction rejected by paymaster's validatePaymasterUserOp" }],
+    ['EIP-1474 -32003', { code: -32003, message: 'Transaction rejected' }],
+    ['EIP-1474 -32003 with "was"', { code: -32003, message: 'transaction was rejected' }],
+    ['a sequencer', new Error('Transaction rejected by the sequencer: nonce too low')],
+    ['a node over its limit', new Error('Request was rejected: too many requests')],
+    ['a contract that guards approvals', new Error('execution reverted: approval denied for this spender')],
+    ['a relay that numbers its answers', { statusCode: 5000, message: 'Internal error' }],
+  ])('is no refusal of the user: %s', (_, error) => {
+    expect(isUserRejection(error)).toBe(false);
+    expect(isUserRejection(new Error('Sending the transaction failed', { cause: error }))).toBe(false);
+    expect(isUserRejection(normalizeError(error))).toBe(false);
+  });
+
+  it('reads "rejected" of a node as such wherever its code stands in the chain', () => {
+    // viem repeats the words of the node in `details` of the outer error, which has no code of its own
+    const outer = Object.assign(new Error('Transaction creation failed.'), {
+      details: 'Transaction rejected',
+      cause: { code: -32003, message: 'Transaction rejected' },
+    });
+    expect(isUserRejection(outer)).toBe(false);
+  });
+
+  it('takes the short words of a wallet for a refusal when they are the whole message', () => {
+    expect(isUserRejection(new Error('Transaction rejected'))).toBe(true);
+    expect(isUserRejection(new Error('Transaction was rejected.'))).toBe(true);
+    expect(isUserRejection(new Error('Request was rejected'))).toBe(true);
+    expect(isUserRejection(new Error('Approval Denied'))).toBe(true);
+    // viem gives an error of a wallet without a code the code -1: this is no answer of a node
+    const safe = Object.assign(new Error('An unknown RPC error occurred.'), {
+      details: 'Transaction was rejected',
+      cause: { code: -1, message: 'Transaction was rejected' },
+    });
+    expect(isUserRejection(safe)).toBe(true);
+  });
+
+  it('takes a refusal that names the user, also when the wallet answers with a code of a node', () => {
+    expect(isUserRejection({ code: -32603, message: 'User rejected the request.' })).toBe(true);
+    expect(isUserRejection({ code: -32000, message: 'transaction rejected by the user' })).toBe(true);
+  });
 });
