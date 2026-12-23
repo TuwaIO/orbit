@@ -110,4 +110,54 @@ describe('normalizeError', () => {
 
     expect(JSON.stringify(normalizeError({ message: 'Connector failed', parts })).length).toBeLessThan(20_000);
   });
+
+  describe('URLs', () => {
+    const URL_WITH_PATH = 'https://rpc.example/v2/0123456789abcdef';
+    /** What viem throws when a node answers with an error, as far as `normalizeError` reads it. */
+    const httpError = () =>
+      Object.assign(
+        new Error(`HTTP request failed.\n\nStatus: 500\nURL: ${URL_WITH_PATH}\nDetails: "Internal error"`),
+        {
+          name: 'HttpRequestError',
+          shortMessage: 'HTTP request failed.',
+          metaMessages: ['Status: 500', `URL: ${URL_WITH_PATH}`],
+          url: URL_WITH_PATH,
+        },
+      );
+
+    it('names the host of an endpoint alone, wherever the error writes it', () => {
+      const { message, raw } = normalizeError(new Error('Read failed', { cause: httpError() }));
+
+      expect(message).toBe('Read failed');
+      const written = JSON.stringify(raw);
+      expect(written).not.toContain('0123456789abcdef');
+      expect(raw.cause).toMatchObject({
+        message: 'HTTP request failed.\n\nStatus: 500\nURL: https://rpc.example/***\nDetails: "Internal error"',
+        metaMessages: ['Status: 500', 'URL: https://rpc.example/***'],
+        url: 'https://rpc.example/***',
+      });
+      expect((raw.cause as { stack: string }).stack).toContain('URL: https://rpc.example/***');
+    });
+
+    it('does the same in the message', () => {
+      const text = `fetch of (${URL_WITH_PATH}?network=1), wss://user:pass@ws.example/key and http://localhost:8545 failed.`;
+      const written = 'fetch of (https://rpc.example/***), wss://ws.example/*** and http://localhost:8545 failed.';
+
+      expect(normalizeError(text)).toEqual({ message: written, raw: { message: written, originalType: 'string' } });
+      expect(normalizeError(new Error(text)).message).toBe(written);
+      expect(normalizeError({ message: text }).message).toBe(written);
+      expect(normalizeError({ shortMessage: text }).message).toBe(written);
+    });
+
+    it('leaves whole what leads somewhere: a page of documentation, a place in a script', () => {
+      const docs = 'Docs: https://viem.sh/docs/contract/readContract#args';
+      const frame = '    at send (https://app.example/_next/static/chunks/12ab34cd.js:1:23456)';
+      const err = Object.assign(new Error(docs), { stack: `Error: ${docs}\n${frame}` });
+
+      const { message, raw } = normalizeError(err);
+
+      expect(message).toBe(docs);
+      expect(raw.stack).toBe(`Error: ${docs}\n${frame}`);
+    });
+  });
 });

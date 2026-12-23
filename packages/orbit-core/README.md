@@ -88,7 +88,8 @@ declare function sendTransaction(): Promise<void>;
 try {
   await sendTransaction();
 } catch (error) {
-  // `message` prefers viem's `shortMessage`; `raw` is a JSON-safe copy of the error details.
+  // `message` prefers viem's `shortMessage`; `raw` is a JSON-safe copy of the error details. A URL in either is cut to
+  // its host: `https://rpc.example/***`.
   const { message, raw } = normalizeError(error);
 }
 ```

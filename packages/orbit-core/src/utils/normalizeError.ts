@@ -6,7 +6,9 @@
 /**
  * Normalized error state that is safe for Zustand persistence.
  * - `message`: User-friendly error message for display
- * - `raw`: Full error details as JSON-serializable object for debugging/copying
+ * - `raw`: Error details as JSON-serializable object for debugging/copying
+ *
+ * A URL in either is cut to its host (see `normalizeError`).
  */
 export interface TuwaErrorState {
   message: string;
@@ -32,6 +34,38 @@ const KNOWN_ERROR_FIELDS = [
   'version',
 ] as const;
 
+/** A URL in a text. A backslash ends it: the text may be a piece of JSON, where one escapes the quote that follows. */
+const URL_IN_TEXT = /\b(?:https?|wss?):\/\/[^\s"'<>`\\]+/gi;
+
+/** What closes a sentence or a bracket after a URL and is no part of it. */
+const CLOSING = '.,;:!?)]}';
+
+/** The line and the column a stack trace puts after the address of a script. */
+const SCRIPT_POSITION = /:\d+:\d+$/;
+
+/**
+ * Cuts the URLs of a text to their host. The address of a script with its line and column (a stack trace) and a page of
+ * documentation, to which viem links its errors, stay whole.
+ */
+function withHostsOnly(text: string): string {
+  return text.replace(URL_IN_TEXT, (match) => {
+    let end = match.length;
+    while (end > 0 && CLOSING.includes(match[end - 1])) end -= 1;
+    const address = match.slice(0, end);
+    const after = match.slice(end);
+    if (SCRIPT_POSITION.test(address)) return match;
+    try {
+      const { protocol, host, pathname, search, hash, username, password } = new URL(address);
+      const isHostAlone = pathname === '/' && !hash;
+      const isDocumentation = pathname.startsWith('/docs/');
+      if (!search && !username && !password && (isHostAlone || isDocumentation)) return match;
+      return `${protocol}//${host}/***${after}`;
+    } catch {
+      return `[URL]${after}`;
+    }
+  });
+}
+
 /** The most objects one may hold, itself included, to be written again where it is met again. */
 const MAX_REPEATED_OBJECTS = 50;
 
@@ -47,7 +81,7 @@ function countObjects(value: unknown, limit: number, around: object[] = []): num
 }
 
 /**
- * Creates a JSON replacer that handles circular references and non-serializable values.
+ * Creates a JSON replacer that handles circular references and non-serializable values, and cuts URLs to their host.
  *
  * An object is `[Circular]` inside itself only. Met again elsewhere, a small one is written again, and a large one is
  * `[Repeated]`: a whole ABI stands in an error of viem and in each of its causes, and the parts of an object that all
@@ -69,7 +103,7 @@ function createSafeReplacer(): (this: unknown, key: string, value: unknown) => u
       if (typeof met === 'bigint') {
         return met.toString();
       }
-      return met;
+      return typeof met === 'string' ? withHostsOnly(met) : met;
     }
 
     // `this` is what holds the value: the objects entered after it have ended
@@ -164,10 +198,14 @@ function safeSerialize(value: unknown): Record<string, unknown> {
 /**
  * Normalizes any error into a persistence-safe TuwaErrorState.
  *
- * In the raw details an object that holds itself ends in `[Circular]`, and a large one met again is `[Repeated]`.
+ * The URLs in the message and in the raw details are cut to their host (`https://rpc.example/***`): viem quotes the
+ * endpoint of a failed request in its message, its stack and its cause. The address of a script in a stack trace and a
+ * link to a page under `/docs/` stay whole.
+ *
+ * There an object that holds itself ends in `[Circular]`, and a large one met again is `[Repeated]`.
  *
  * @param error - Any error value (Error, string, object, etc.)
- * @returns TuwaErrorState with user-friendly message and full raw details
+ * @returns TuwaErrorState with user-friendly message and raw details
  *
  * @example
  * ```typescript
@@ -190,9 +228,10 @@ export function normalizeError(error: unknown): TuwaErrorState {
 
   // Handle string errors
   if (typeof error === 'string') {
+    const message = withHostsOnly(error);
     return {
-      message: error,
-      raw: { message: error, originalType: 'string' },
+      message,
+      raw: { message, originalType: 'string' },
     };
   }
 
@@ -209,7 +248,7 @@ export function normalizeError(error: unknown): TuwaErrorState {
     const fullSerialized = safeSerialize(error);
 
     return {
-      message,
+      message: withHostsOnly(message),
       raw: {
         ...fullSerialized,
         ...knownFields, // Known fields take precedence
@@ -228,7 +267,7 @@ export function normalizeError(error: unknown): TuwaErrorState {
           : 'Unknown error') || 'Unknown error';
 
     return {
-      message,
+      message: withHostsOnly(message),
       raw: {
         ...safeSerialize(error),
         originalType: 'object',
