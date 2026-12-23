@@ -2,12 +2,13 @@
 
 > **createSolanaRPC**(`params`): `Rpc`\<`SolanaRpcApi`\>
 
-Defined in: [utils/createSolanaRPC.ts:27](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/createSolanaRPC.ts#L27)
+Defined in: [utils/createSolanaRPC.ts:28](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/utils/createSolanaRPC.ts#L28)
 
 Retrieves a cached RPC client for a given URL or cluster moniker.
 If no cached client exists, it creates a new instance. Clients are cached strictly by their resolved URLs; a cluster
 without URLs in `rpcUrls` resolves to its public endpoint and never reuses a private custom-URL client. A cluster with
-several URLs reads the next one when one fails or answers with an HTTP error, and leaves it alone for a minute.
+several URLs reads the next one when one fails, answers with an HTTP error or has not answered in 10 seconds, and leaves
+it alone for a minute. With one URL a read has no limit of time: pass an `abortSignal` to `send` to set one.
 
 ## Parameters
 

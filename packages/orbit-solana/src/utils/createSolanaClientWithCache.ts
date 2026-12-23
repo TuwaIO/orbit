@@ -52,8 +52,9 @@ const clientsCache = createClientCache((urls): SolanaClient => {
  * - Maintain consistent client instances throughout the application
  *
  * Clients are cached strictly by their resolved URLs; a cluster without URLs in `rpcUrls` resolves to its public
- * endpoint and never reuses a private custom-URL client. A cluster with several URLs reads the next one when one fails
- * or answers with an HTTP error, and leaves it alone for a minute; its subscriptions go to the first.
+ * endpoint and never reuses a private custom-URL client. A cluster with several URLs reads the next one when one fails,
+ * answers with an HTTP error or has not answered in 10 seconds, and leaves it alone for a minute; its subscriptions go to
+ * the first. With one URL a read has no limit of time: pass an `abortSignal` to `send` to set one.
  *
  * @param params - Object containing rpcUrlOrMoniker and optional rpcUrls
  * @param params.rpcUrlOrMoniker - RPC endpoint URL or cluster moniker (e.g., 'mainnet', 'devnet')

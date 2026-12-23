@@ -1,6 +1,6 @@
 # SolanaClient
 
-Defined in: [types.ts:36](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/types.ts#L36)
+Defined in: [types.ts:37](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/types.ts#L37)
 
 Lightweight Solana client wrapper holding RPC and optional subscriptions clients.
 
@@ -10,7 +10,7 @@ Lightweight Solana client wrapper holding RPC and optional subscriptions clients
 
 > **rpc**: `Rpc`\<`SolanaRpcApi`\>
 
-Defined in: [types.ts:37](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/types.ts#L37)
+Defined in: [types.ts:38](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/types.ts#L38)
 
 ***
 
@@ -18,4 +18,4 @@ Defined in: [types.ts:37](https://github.com/TuwaIO/orbit/blob/main/packages/orb
 
 > `optional` **rpcSubscriptions?**: `RpcSubscriptions`\<`SolanaRpcSubscriptionsApi`\>
 
-Defined in: [types.ts:38](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/types.ts#L38)
+Defined in: [types.ts:39](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-solana/src/types.ts#L39)
