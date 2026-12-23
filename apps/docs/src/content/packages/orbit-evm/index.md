@@ -122,7 +122,8 @@ const rpcUrl = createPimlicoRpcUrl({ chainId: 11155111, apiKey: process.env.PIML
 // Cached by resolved URL.
 const paymasterClient = createPimlicoPaymasterClient({ chainId: 11155111, apiKey: process.env.PIMLICO_API_KEY });
 
-// Cached by resolved URL, paymaster presence and client presence.
+// Cached by resolved URL, paymaster presence and client presence. With any other option (`account`, `paymasterContext`,
+// `userOperation`…) every call makes a client of its own.
 const bundlerClient = createBundlerRpcClient({
   chainId: 11155111,
   apiKey: process.env.PIMLICO_API_KEY,
