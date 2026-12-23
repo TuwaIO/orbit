@@ -81,4 +81,33 @@ describe('normalizeError', () => {
     expect(parsed.raw.cause.cause.code).toBe(4001);
     expect(parsed.raw.cause.cause.value).toBe('500');
   });
+
+  it('writes an object out each time it is met, and as circular only inside itself', () => {
+    const token: Record<string, unknown> = { symbol: 'USDC', chain: { id: 1 } };
+    token.self = token;
+    const err = Object.assign(new Error('Transfer failed'), { data: { from: token, to: token, both: [token, token] } });
+
+    const written = { symbol: 'USDC', chain: { id: 1 }, self: '[Circular]' };
+    expect(normalizeError(err).raw.data).toEqual({ from: written, to: written, both: [written, written] });
+    // The same for errors, whose copies are what the JSON holds
+    const cause = new Error('Refused', { cause: err });
+    const { raw } = normalizeError(Object.assign(new Error('Both failed', { cause }), { data: [cause, cause] }));
+    expect((raw.data as { message: string }[]).map(({ message }) => message)).toEqual(['Refused', 'Refused']);
+  });
+
+  it('only names a large object met again, as the ABI in an error of viem and in its cause', () => {
+    const abi = Array.from({ length: 60 }, (_, index) => ({ type: 'function', name: `method${index}` }));
+    const cause = Object.assign(new Error('Reverted'), { abi });
+    const { raw } = normalizeError(Object.assign(new Error('Call failed', { cause }), { abi }));
+
+    // `cause` comes first in the details, and the ABI with it
+    expect([raw.abi, (raw.cause as { abi: unknown }).abi]).toEqual(expect.arrayContaining([abi, '[Repeated]']));
+  });
+
+  it('stays small for an object whose parts all lead to each other', () => {
+    const parts = Array.from({ length: 24 }, (_, index) => ({ index }) as Record<string, unknown>);
+    for (const part of parts) part.others = [...parts];
+
+    expect(JSON.stringify(normalizeError({ message: 'Connector failed', parts })).length).toBeLessThan(20_000);
+  });
 });

@@ -32,63 +32,91 @@ const KNOWN_ERROR_FIELDS = [
   'version',
 ] as const;
 
+/** The most objects one may hold, itself included, to be written again where it is met again. */
+const MAX_REPEATED_OBJECTS = 50;
+
+/** How many objects a value holds, itself included and each as often as it is met, counted up to `limit`. */
+function countObjects(value: unknown, limit: number, around: object[] = []): number {
+  if (value === null || typeof value !== 'object' || around.includes(value)) return 0;
+  let count = 1;
+  for (const inner of Object.values(value instanceof Error ? errorFields(value) : value)) {
+    if (count > limit) break;
+    count += countObjects(inner, limit - count, [...around, value]);
+  }
+  return count;
+}
+
 /**
  * Creates a JSON replacer that handles circular references and non-serializable values.
+ *
+ * An object is `[Circular]` inside itself only. Met again elsewhere, a small one is written again, and a large one is
+ * `[Repeated]`: a whole ABI stands in an error of viem and in each of its causes, and the parts of an object that all
+ * lead to each other would never end.
  */
-function createSafeReplacer(): (key: string, value: unknown) => unknown {
+function createSafeReplacer(): (this: unknown, key: string, value: unknown) => unknown {
   const seen = new WeakSet<object>();
+  /** The objects around the value, outermost first, each with what is written for it. */
+  const around: { met: object; written: object }[] = [];
 
-  return (_key: string, value: unknown): unknown => {
+  return function (this: unknown, _key: string, met: unknown): unknown {
     // Handle primitives
-    if (value === null || typeof value !== 'object') {
+    if (met === null || typeof met !== 'object') {
       // Skip functions and symbols
-      if (typeof value === 'function' || typeof value === 'symbol') {
+      if (typeof met === 'function' || typeof met === 'symbol') {
         return undefined;
       }
       // Handle bigint
-      if (typeof value === 'bigint') {
-        return value.toString();
+      if (typeof met === 'bigint') {
+        return met.toString();
       }
-      return value;
+      return met;
     }
 
-    // Handle circular references
-    if (seen.has(value)) {
+    // `this` is what holds the value: the objects entered after it have ended
+    while (around.length > 0 && around[around.length - 1].written !== this) around.pop();
+    if (around.some((outer) => outer.met === met)) {
       return '[Circular]';
     }
-    seen.add(value);
-
-    // Handle Error objects specially
-    if (value instanceof Error) {
-      const errorObj: Record<string, unknown> = {
-        name: value.name,
-        message: value.message,
-      };
-
-      // Extract stack in development
-      if (value.stack) {
-        errorObj.stack = value.stack;
-      }
-
-      // Preserve non-enumerable known error fields (such as ES2022 Error.cause) on nested errors
-      for (const field of KNOWN_ERROR_FIELDS) {
-        if (field in value && !(field in errorObj)) {
-          errorObj[field] = (value as unknown as Record<string, unknown>)[field];
-        }
-      }
-
-      // Extract any additional properties
-      for (const key of Object.keys(value)) {
-        if (!(key in errorObj)) {
-          errorObj[key] = (value as unknown as Record<string, unknown>)[key];
-        }
-      }
-
-      return errorObj;
+    if (seen.has(met) && countObjects(met, MAX_REPEATED_OBJECTS) > MAX_REPEATED_OBJECTS) {
+      return '[Repeated]';
     }
+    seen.add(met);
 
-    return value;
+    const written = met instanceof Error ? errorFields(met) : met;
+    around.push({ met, written });
+    return written;
   };
+}
+
+/**
+ * The fields of an error as a plain object: JSON leaves out its name, its message, its stack and its cause.
+ */
+function errorFields(error: Error): Record<string, unknown> {
+  const fields: Record<string, unknown> = {
+    name: error.name,
+    message: error.message,
+  };
+
+  // Extract stack in development
+  if (error.stack) {
+    fields.stack = error.stack;
+  }
+
+  // Preserve non-enumerable known error fields (such as ES2022 Error.cause) on nested errors
+  for (const field of KNOWN_ERROR_FIELDS) {
+    if (field in error && !(field in fields)) {
+      fields[field] = (error as unknown as Record<string, unknown>)[field];
+    }
+  }
+
+  // Extract any additional properties
+  for (const key of Object.keys(error)) {
+    if (!(key in fields)) {
+      fields[key] = (error as unknown as Record<string, unknown>)[key];
+    }
+  }
+
+  return fields;
 }
 
 /**
@@ -135,6 +163,8 @@ function safeSerialize(value: unknown): Record<string, unknown> {
 
 /**
  * Normalizes any error into a persistence-safe TuwaErrorState.
+ *
+ * In the raw details an object that holds itself ends in `[Circular]`, and a large one met again is `[Repeated]`.
  *
  * @param error - Any error value (Error, string, object, etc.)
  * @returns TuwaErrorState with user-friendly message and full raw details
