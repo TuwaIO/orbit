@@ -173,6 +173,22 @@ describe('isUserRejection', () => {
     expect(isUserRejection(new Error(`${words}: too many requests`))).toBe(false);
   });
 
+  it('takes the short words for a refusal in any text of an error, but not at the end of a longer one', () => {
+    for (const field of ['message', 'shortMessage', 'details', 'reason']) {
+      expect(isUserRejection({ [field]: 'Request rejected' }), field).toBe(true);
+      expect(isUserRejection({ [field]: 'execution reverted: approval denied' }), field).toBe(false);
+    }
+  });
+
+  it('knows the codes of a node from one end of their range to the other, as a number or a text', () => {
+    const says = (code: unknown) => isUserRejection({ code, message: 'Transaction rejected' });
+    for (const code of [-32768, -32700, -32603, -32000]) {
+      expect([says(code), says(String(code))], String(code)).toEqual([false, false]);
+    }
+    // Beside the range, and the -1 of viem, which means "no code"
+    for (const code of [-32769, -31999, -1]) expect(says(code), String(code)).toBe(true);
+  });
+
   it('knows the networks and methods of WalletConnect the user did not allow', () => {
     expect(isUserRejection({ code: 5001, message: 'User disapproved requested chains' })).toBe(true);
     expect(isUserRejection(new Error('User disapproved requested json-rpc methods'))).toBe(true);
