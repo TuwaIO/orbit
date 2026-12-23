@@ -58,7 +58,7 @@ Install the L1 core and the L2 chain packages your app targets:
 pnpm add @tuwaio/orbit-core
 
 # L2 EVM Platform
-pnpm add @tuwaio/orbit-evm @wagmi/core viem
+pnpm add @tuwaio/orbit-evm @tuwaio/orbit-core @wagmi/core viem
 
 # L2 Solana Platform
 pnpm add @tuwaio/orbit-solana @tuwaio/orbit-core @solana/kit @wallet-standard/app @wallet-standard/ui-core @wallet-standard/ui-registry

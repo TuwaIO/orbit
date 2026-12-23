@@ -100,19 +100,20 @@ isAddress('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'); // true (auto-detected 
 isAddress('So11111111111111111111111111111111111111112', 'solana'); // true
 ```
 
-`isAddress` checks the address format only (hex length or Base58 alphabet); it does not verify EVM checksums.
+`isAddress` checks the address format only (the length in hex, or the Base58 alphabet and the 32 bytes of a Solana key); it does not verify EVM checksums.
 
 ---
 
 ## 🗄️ Browser Storage
 
-The storage helpers write the following keys. Clear them to reset the connection state of a user. In a browser that blocks site data they find nothing saved and write nothing, and a full storage still throws from a write:
+The storage helpers write the following keys. Clear them to reset the connection state of a user. In a browser that blocks site data they find nothing saved and write nothing, and a full storage keeps what it had; neither throws:
 
-| Key                                                 | Written by                               | Where                                                                                                                  |
-| --------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `orbit-core:lastConnectedConnector`                 | `lastConnectedConnectorHelpers`          | `localStorage` for a remembered wallet (the default); `sessionStorage` until the tab closes with `{ remember: false }` |
-| `orbit-core:recentlyConnectedConnectorsListHelpers` | `recentlyConnectedConnectorsListHelpers` | `localStorage` for remembered wallets; `sessionStorage` for the others; reading merges both                            |
-| `satellite-connect:impersonatedAddress`             | `impersonatedHelpers`                    | `localStorage`                                                                                                         |
+| Key                                                 | Written by                                         | Where                                                                                                                  |
+| --------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `orbit-core:lastConnectedConnector`                 | `lastConnectedConnectorHelpers`                    | `localStorage` for a remembered wallet (the default); `sessionStorage` until the tab closes with `{ remember: false }` |
+| `orbit-core:recentlyConnectedConnectorsListHelpers` | `recentlyConnectedConnectorsListHelpers`           | `localStorage` for remembered wallets; `sessionStorage` for the others; reading merges both                            |
+| `satellite-connect:impersonatedAddress`             | `impersonatedHelpers`                              | `localStorage`                                                                                                         |
+| `satellite-connect:impersonatedSolanaAddress`       | `impersonatedHelpers`, `solanaImpersonatedHelpers` | `localStorage`                                                                                                         |
 
 ---
 

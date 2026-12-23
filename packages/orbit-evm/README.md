@@ -20,11 +20,11 @@
 ## 💾 Installation
 
 ```bash
-pnpm add @tuwaio/orbit-evm @wagmi/core viem
+pnpm add @tuwaio/orbit-evm @tuwaio/orbit-core @wagmi/core viem
 ```
 
 > [!IMPORTANT]
-> `viem` (2.x) and `@wagmi/core` (3.x) are peer dependencies and must be installed alongside `@tuwaio/orbit-evm`.
+> `@tuwaio/orbit-core` (>=0.6), `viem` (2.x) and `@wagmi/core` (3.x) are peer dependencies and must be installed alongside `@tuwaio/orbit-evm`.
 
 ---
 
