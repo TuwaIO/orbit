@@ -149,6 +149,17 @@ describe('normalizeError', () => {
       expect(normalizeError({ shortMessage: text }).message).toBe(written);
     });
 
+    it('leaves out the user of an address, also of one without a path', () => {
+      for (const address of [
+        'https://user:pass@rpc.example/',
+        'https://user@rpc.example',
+        'https://:pass@rpc.example',
+      ]) {
+        expect(normalizeError(`No answer of ${address}`).message).toBe('No answer of https://rpc.example/***');
+      }
+      expect(normalizeError('No answer of https://rpc.example/').message).toBe('No answer of https://rpc.example/');
+    });
+
     it('leaves whole what leads somewhere: a page of documentation, a place in a script', () => {
       const docs = 'Docs: https://viem.sh/docs/contract/readContract#args';
       const frame = '    at send (https://app.example/_next/static/chunks/12ab34cd.js:1:23456)';
