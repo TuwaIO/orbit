@@ -17,12 +17,12 @@
 
 TUWA 按阶段构建，每个阶段都建立在之前的阶段之上，而 Orbit 位于最底层：
 
-| 阶段                       | 项目                                                                                                                  | 作用                        |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| **1 — 核心认证与底层原语** | [SIWX](https://siwx.docs.tuwa.io/)、**Orbit Utils**                                                                   | CAIP-122 身份认证与多链原语 |
-| **2 — 状态机与连接层**     | [Satellite Connect](https://satellite.docs.tuwa.io/)、[Pulsar](https://pulsar.docs.tuwa.io/)                          | 钱包连接状态机与交易追踪    |
-| **3 — 服务端与状态同步**   | [Quasar Cloud](https://docs.tuwa.io/quasar) 或自部署的 [Quasar Community](https://github.com/TuwaIO/quasar-community) | 交易索引与跨设备同步        |
-| **4 — 用户界面组件**       | [Nova UI Kit](https://stories.tuwa.io/)                                                                               | React 设计系统与组件        |
+| 阶段                       | 项目                                                                                                                       | 作用                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| **1 — 核心认证与底层原语** | [SIWX](https://siwx.docs.tuwa.io/)、**Orbit Utils**                                                                        | CAIP-122 身份认证与多链原语 |
+| **2 — 状态机与连接层**     | [Satellite Connect](https://satellite.docs.tuwa.io/)、[Pulsar](https://pulsar.docs.tuwa.io/)                               | 钱包连接状态机与交易追踪    |
+| **3 — 服务端与状态同步**   | [TUWA Quasar Cloud](https://docs.tuwa.io/quasar) 或自部署的 [Quasar Community](https://github.com/TuwaIO/quasar-community) | 交易索引与跨设备同步        |
+| **4 — 用户界面组件**       | [Nova UI Kit](https://stories.tuwa.io/)                                                                                    | React 设计系统与组件        |
 
 Orbit 不依赖 TUWA 中的任何其他项目。上层项目导入它的类型与辅助函数（例如 `OrbitAdapter` 在 Satellite Connect 与 Pulsar 中标识链家族），反之则不然。您也可以在任何应用中单独使用 Orbit。
 
