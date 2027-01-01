@@ -1,5 +1,5 @@
 import { ConnectorType } from '../types';
-import { getBrowserStorage } from './browserStorage';
+import { getBrowserStorage, safeRemoveItem, safeSetItem } from './browserStorage';
 import { getParsedStorageItem } from './getParsedStorageItem';
 import type { WalletMemoryOptions } from './lastConnectedConnectorHelpers';
 
@@ -30,7 +30,7 @@ const readList = (area: 'localStorage' | 'sessionStorage') =>
   getParsedStorageItem<RecentlyConnectedConnectorsList>(LIST_KEY, area) ?? ({} as RecentlyConnectedConnectorsList);
 
 const writeList = (area: 'localStorage' | 'sessionStorage', list: RecentlyConnectedConnectorsList) =>
-  getBrowserStorage(area)?.setItem(LIST_KEY, JSON.stringify(list));
+  safeSetItem(getBrowserStorage(area), LIST_KEY, JSON.stringify(list));
 
 const without = (list: RecentlyConnectedConnectorsList, connectorType: ConnectorType) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -78,20 +78,12 @@ const without = (list: RecentlyConnectedConnectorsList, connectorType: Connector
  * ```
  */
 export const recentlyConnectedConnectorsListHelpers = {
-  /** Key used for localStorage storage */
+  /** Key of the list, in localStorage and in sessionStorage */
   STORAGE_KEY: LIST_KEY,
 
   /**
-   * The current recently connected connectors list, initialized when the module loads.
-   * Returns undefined if not set, invalid, or in an SSR context.
-   *
-   * @readonly
-   */
-  recentlyConnectedConnectorsList: getParsedStorageItem<RecentlyConnectedConnectorsList>(LIST_KEY),
-
-  /**
-   * Stores the complete recently connected connectors list in localStorage.
-   * This will overwrite the entire existing list.
+   * Stores the complete list of the remembered connectors in localStorage, in place of the one there. The connectors
+   * kept until the tab closes stay in sessionStorage as they are.
    *
    * @param connectors - Complete RecentlyConnectedConnectorsList object
    * @returns undefined in SSR context, void in browser
@@ -112,10 +104,10 @@ export const recentlyConnectedConnectorsListHelpers = {
    * ```
    */
   setRecentlyConnectedConnectorsList: (connectors: RecentlyConnectedConnectorsList) =>
-    getBrowserStorage()?.setItem(LIST_KEY, JSON.stringify(connectors)),
+    safeSetItem(getBrowserStorage(), LIST_KEY, JSON.stringify(connectors)),
 
   /**
-   * Retrieves the current recently connected connectors list from localStorage.
+   * Retrieves the recently connected connectors, the remembered ones together with those kept until the tab closes.
    *
    * @returns The RecentlyConnectedConnectorsList object or undefined if not set or in SSR context
    *
@@ -332,7 +324,7 @@ export const recentlyConnectedConnectorsListHelpers = {
   },
 
   /**
-   * Removes all recently connected connectors from localStorage.
+   * Removes all recently connected connectors, the remembered ones and those kept until the tab closes.
    *
    * @returns undefined in SSR context, void in browser
    *
@@ -342,5 +334,7 @@ export const recentlyConnectedConnectorsListHelpers = {
    * recentlyConnectedConnectorsListHelpers.removeRecentlyConnectedConnectorsList();
    * ```
    */
-  removeRecentlyConnectedConnectorsList: () => getBrowserStorage()?.removeItem(LIST_KEY),
+  removeRecentlyConnectedConnectorsList: () => {
+    for (const area of ['localStorage', 'sessionStorage'] as const) safeRemoveItem(getBrowserStorage(area), LIST_KEY);
+  },
 };

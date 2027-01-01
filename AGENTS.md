@@ -8,10 +8,10 @@
 
 ## 2. Tech Stack (Verified)
 
-- **Core:** TypeScript 6.0.3 (pinned exactly in every `package.json`), Node.js (v20-v24), pnpm v12+ (Workspace).
+- **Core:** TypeScript 6.0.3 (pinned exactly in every `package.json`), Node.js 22+, pnpm v12+ (Workspace).
 - **Testing:** `vitest` v5.x (run per package via `pnpm test`).
-- **Web3 (EVM):** `viem` v2.x (incl. `viem/account-abstraction`), `@wagmi/core` v3.x — peer dependencies of `orbit-evm`.
-- **Web3 (Solana):** `@solana/kit` v8.x (peer `>=6`, checked against 6.0.0 so that apps on Kit 6 and 7 can use the signer of `siwx-solana`), `@wallet-standard/*` v1.x — peer dependencies of `orbit-solana` (the `@wallet-standard/*` peers are optional: the `/signer` entry imports only `@solana/kit`).
+- **Web3 (EVM):** `viem` v2.x from 2.38 (incl. `viem/account-abstraction`), `@wagmi/core` v3.x — peer dependencies of `orbit-evm`.
+- **Web3 (Solana):** `@solana/kit` v8.x (peer `6.x.x || 7.x.x || 8.x.x`, checked against 6.0.0 so that apps on Kit 6 and 7 can use the signer of `siwx-solana`), `@wallet-standard/*` v1.x — peer dependencies of `orbit-solana` (the `@wallet-standard/*` peers are optional: the `/signer` entry imports only `@solana/kit`).
 - **Frameworks:**
   - `apps/docs`: Next.js v16, Nextra v4, Tailwind CSS v4, `@tuwaio/docs-ui`, Pagefind.
   - `packages/*`: Framework Agnostic (React/Vue/Svelte compatible).
@@ -50,8 +50,8 @@ orbit/
 ### Module Breakdown
 
 - **`orbit-core`**: The brain. Contains the `OrbitAdapter` enum (`EVM`, `SOLANA`, `Starknet`). Strictly native with zero external web3 dependencies. Holds the base helpers the other packages share instead of copying: `getBrowserStorage` and `readBrowserStorage`, `getWalletFromConnectorType`, `IMPERSONATED_CONNECTOR_ID`, `SAFE_CONNECTOR_ID`, `shortAddress`, `formatBaseUnits`, `normalizeAccountAddress`, `isSameAddress`, `isSameAdapterAddress`, `errorChain`, `globalSingleton`, `joinUrlPath`, `trimTrailingSlashes`, `isRecord`. Owns the Solana chain IDs: `SOLANA_CHAIN_IDS` (CAIP-2 with the genesis hash, as CAIP-30 requires), `getSolanaChainId` and `getSolanaCluster`, which read every form in use (`devnet`, `solana:devnet`, `solana:mainnet-beta`, the genesis-hash ID, the testnet ID from before its genesis reset). `setChainId` and `formatConnectorChainId` return the genesis-hash ID for Solana. Owns the CAIP helpers (`utils/caip.ts`): `toCaip2ChainId` and its reverse for EVM, `toEvmChainId`; `formatCaip10AccountId`/`formatCaip19AssetId` and the `parseCaip2ChainId`/`parseCaip10AccountId`/`parseCaip19AssetId` readers, which validate against the CAIP grammars (EVM and Solana addresses by their own rules).
-- **`orbit-evm`**: The muscle for Ethereum. Depends on `viem` and `@wagmi/core`. Handles provider creation (a chain is read through every default RPC URL of its definition, `chainTransport`: the next when one does not answer), ERC-4337 Pimlico Bundler client instantiation with caching, Solady smart accounts, and ENS resolution.
-- **`orbit-solana`**: The muscle for Solana. Depends strictly on `@solana/kit` and the Wallet Standard. Handles clusters, RPC connections (`rpcUrls` takes one URL or several a cluster; `createRpcOver` reads the next one when one fails and leaves it alone for a minute), wallet discovery (`getAvailableSolanaConnectors`, and `watchAvailableSolanaConnectors`, which calls back when a Wallet Standard wallet registers or unregisters), a framework-free Kit `TransactionSendingSigner` for Wallet Standard accounts (`createSolanaTransactionSendingSigner`, the replacement for the `@solana/react` hook), the message signer shared by `siwx-solana` and `satellite-solana` (`createSolanaMessageSigner`, also from the `@tuwaio/orbit-solana/signer` entry, which loads only `@solana/kit` for servers) and SNS lookups (via the Bonfida HTTP API, with DiceBear identicon fallbacks).
+- **`orbit-evm`**: The muscle for Ethereum. Depends on `viem` and `@wagmi/core`. Handles provider creation (a chain is read through every default RPC URL of its definition, `chainTransport`: the next when one does not answer), ERC-4337 Pimlico Bundler client instantiation with caching, Solady smart accounts, and ENS resolution (an avatar only with `ensAvatar`: its record can point at any host, so `getAvatar` returns `null` without it).
+- **`orbit-solana`**: The muscle for Solana. Depends strictly on `@solana/kit` and the Wallet Standard. Handles clusters, RPC connections (`rpcUrls` takes one URL or several a cluster; `createRpcOver` reads the next one when one fails or has not answered in 10 seconds, and leaves it alone for a minute), wallet discovery (`getAvailableSolanaConnectors`, and `watchAvailableSolanaConnectors`, which calls back when a Wallet Standard wallet registers or unregisters), a framework-free Kit `TransactionSendingSigner` for Wallet Standard accounts (`createSolanaTransactionSendingSigner`, the replacement for the `@solana/react` hook), the message signer shared by `siwx-solana` and `satellite-solana` (`createSolanaMessageSigner`, also from the `@tuwaio/orbit-solana/signer` entry, which loads only `@solana/kit` for servers) and names and avatars: an identicon drawn locally (an SVG `data:` URL), the SNS lookups of the Bonfida HTTP API only with `snsName` and `snsAvatar`. No helper calls a third-party service unless an option of the caller asks for it, and the package README lists each such request under "🌐 External Services".
 
 ### Documentation Model
 
@@ -70,6 +70,7 @@ orbit/
   - JSDoc is published verbatim as the docs reference page of the export. Keep it accurate and complete.
   - Use only standard TSDoc tags (no `@name`); `@param` names must match the real parameters (use `params.<field>` for destructured objects).
   - Mark exports that are not part of the public API with `@internal`; they are excluded from the reference.
+  - Since 1.0 a name of the reference, an option and a default keep their meaning until 2.0. A list of networks or states (`OrbitAdapter` and the like) may get new members in a minor version, and says so in its JSDoc. What an app is not meant to use is marked `@internal` on the day it is written, what may still change `@experimental`.
 - **Package READMEs** (`packages/*/README.md`) are both the npm page and the docs overview page:
   - Use **absolute URLs** for links (e.g. the LICENSE link). Relative link targets are copied into the generated docs and break Nextra.
   - Do **not** hand-write lists of exports or API signatures; the generated reference lists them.
@@ -101,5 +102,6 @@ orbit/
   - Do **NOT** build Solana chain IDs as `solana:${cluster}`: identify chains with `getSolanaChainId` (genesis hash). The moniker form `solana:devnet` belongs only in Wallet Standard calls; RPC helpers take the moniker `devnet`.
   - Do **NOT** invent generic "hooks" (This is a utils library, not a UI kit).
   - Do **NOT** build a connector type by hand: `getConnectorTypeFromName` goes through `formatConnectorName`, so one wallet has one type (Base Account is `evm:coinbase`, Safe is `evm:safe`). The type is saved in the last connection and on transactions.
-  - Do **NOT** reach `window.localStorage` or `window.sessionStorage` directly: a browser that blocks site data throws on the access itself, and some helpers read when the module loads, so an app importing Orbit would fail. Use `getBrowserStorage` and `readBrowserStorage`.
+  - Do **NOT** reach `window.localStorage` or `window.sessionStorage` directly: a browser that blocks site data throws on the access itself. Use `getBrowserStorage` and `readBrowserStorage`, and read nothing while a module loads: a value kept from that moment is old after the next wallet connects (`storageBlocked.test.ts`).
+  - Do **NOT** give the adapter or the endpoint of another network in place of a missing one: `selectAdapterByKey` answers `undefined` and `getRpcUrlForCluster` throws, so an app never tracks, signs or reads on a network it did not name.
   - Do **NOT** use `typedoc-plugin-react` (it files functions under `components/` and breaks reference links).

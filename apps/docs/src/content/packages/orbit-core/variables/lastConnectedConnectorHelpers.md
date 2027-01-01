@@ -32,13 +32,6 @@ Whether the last connection is remembered after the tab closes.
 
 `true` when it is in localStorage, `false` when it is in sessionStorage, undefined when there is none
 
-### lastConnectedConnector
-
-> **lastConnectedConnector**: [`LastConnectedConnector`](/packages/orbit-core/type-aliases/LastConnectedConnector.md) \| `undefined`
-
-The value of the last connected wallet, initialized when the module loads.
-Returns undefined if not set, invalid, or in an SSR context.
-
 ### removeLastConnectedConnector
 
 > **removeLastConnectedConnector**: () => `void`

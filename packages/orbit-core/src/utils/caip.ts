@@ -87,11 +87,14 @@ export function toEvmChainId(chainId: string | number): number | undefined {
   return Number.isSafeInteger(value) && value > 0 ? value : undefined;
 }
 
-// EVM and Solana addresses are checked by their own rules; other namespaces only by the CAIP-10 grammar
+// Enforce the CAIP-10 account_address grammar before delegating to namespace validators:
+// `isAddress` trims input, so checking `ACCOUNT_ADDRESS` first prevents surrounding whitespace
+// or CR/LF from slipping through `parseCaip10AccountId`.
 function isAccountAddress(namespace: string, address: string): boolean {
+  if (!ACCOUNT_ADDRESS.test(address)) return false;
   if (namespace === 'eip155') return isAddress(address, 'evm');
   if (namespace === 'solana') return isAddress(address, 'solana');
-  return ACCOUNT_ADDRESS.test(address);
+  return true;
 }
 
 /**

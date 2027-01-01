@@ -133,7 +133,7 @@ sortedConnectors.forEach(([connectorType, data]) => {
 
 > **getRecentlyConnectedConnectorsList**: () => [`RecentlyConnectedConnectorsList`](/packages/orbit-core/type-aliases/RecentlyConnectedConnectorsList.md) \| `undefined`
 
-Retrieves the current recently connected connectors list from localStorage.
+Retrieves the recently connected connectors, the remembered ones together with those kept until the tab closes.
 
 #### Returns
 
@@ -180,13 +180,6 @@ if (recentlyConnectedConnectorsListHelpers.hasConnector('evm:metamask')) {
   console.log('MetaMask was recently connected');
 }
 ```
-
-### recentlyConnectedConnectorsList
-
-> `readonly` **recentlyConnectedConnectorsList**: [`RecentlyConnectedConnectorsList`](/packages/orbit-core/type-aliases/RecentlyConnectedConnectorsList.md) \| `undefined`
-
-The current recently connected connectors list, initialized when the module loads.
-Returns undefined if not set, invalid, or in an SSR context.
 
 ### removeConnector
 
@@ -247,13 +240,13 @@ recentlyConnectedConnectorsListHelpers.removeConnectorsOlderThan(weekAgo);
 
 ### removeRecentlyConnectedConnectorsList
 
-> **removeRecentlyConnectedConnectorsList**: () => `void` \| `undefined`
+> **removeRecentlyConnectedConnectorsList**: () => `void`
 
-Removes all recently connected connectors from localStorage.
+Removes all recently connected connectors, the remembered ones and those kept until the tab closes.
 
 #### Returns
 
-`void` \| `undefined`
+`void`
 
 undefined in SSR context, void in browser
 
@@ -266,10 +259,10 @@ recentlyConnectedConnectorsListHelpers.removeRecentlyConnectedConnectorsList();
 
 ### setRecentlyConnectedConnectorsList
 
-> **setRecentlyConnectedConnectorsList**: (`connectors`) => `void` \| `undefined`
+> **setRecentlyConnectedConnectorsList**: (`connectors`) => `void`
 
-Stores the complete recently connected connectors list in localStorage.
-This will overwrite the entire existing list.
+Stores the complete list of the remembered connectors in localStorage, in place of the one there. The connectors
+kept until the tab closes stay in sessionStorage as they are.
 
 #### Parameters
 
@@ -281,7 +274,7 @@ Complete RecentlyConnectedConnectorsList object
 
 #### Returns
 
-`void` \| `undefined`
+`void`
 
 undefined in SSR context, void in browser
 
@@ -305,7 +298,7 @@ recentlyConnectedConnectorsListHelpers.setRecentlyConnectedConnectorsList({
 
 > **STORAGE\_KEY**: `string` = `LIST_KEY`
 
-Key used for localStorage storage
+Key of the list, in localStorage and in sessionStorage
 
 ## Remarks
 

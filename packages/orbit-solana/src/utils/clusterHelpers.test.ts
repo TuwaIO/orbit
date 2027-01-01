@@ -62,12 +62,16 @@ describe('clusterHelpers', () => {
       );
     });
 
-    it('falls back to default mainnet URL for localnet if not specified in rpcUrls', () => {
-      const url = getRpcUrlForCluster({
-        cluster: 'localnet',
-        rpcUrls: {},
-      });
-      expect(url).toBe('https://api.mainnet-beta.solana.com/');
+    it('names no mainnet endpoint for a cluster without a public one', () => {
+      expect(() => getRpcUrlForCluster({ cluster: 'localnet', rpcUrls: {} })).toThrow(
+        'No RPC URL for the cluster "localnet": set it in rpcUrls.',
+      );
+      expect(() => getRpcUrlForCluster({ cluster: 'mainnet', walletCluster: 'localnet', rpcUrls: {} })).toThrow(
+        'localnet',
+      );
+      expect(getRpcUrlForCluster({ cluster: 'localnet', rpcUrls: { localnet: 'http://127.0.0.1:8899' } })).toBe(
+        'http://127.0.0.1:8899',
+      );
     });
   });
 });

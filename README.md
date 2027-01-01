@@ -17,7 +17,7 @@ Orbit is built only on modern Web3 libraries: `viem` and `@wagmi/core` for EVM, 
 
 ## 🏛️ Ecosystem Layer Architecture
 
-TUWA is built in stages. Orbit sits in **Stage 1 (Core Auth & Primitives)** next to [SIWX](https://siwx.docs.tuwa.io/), below [Satellite Connect](https://satellite.docs.tuwa.io/) and [Pulsar](https://pulsar.docs.tuwa.io/) (Stage 2), [Quasar](https://docs.tuwa.io/quasar) (Stage 3) and [Nova UI Kit](https://stories.tuwa.io/) (Stage 4). Higher layers import Orbit's types and helpers; Orbit depends on nothing else in TUWA and can be used on its own.
+TUWA is built in stages. Orbit sits in **Stage 1 (Core Auth & Primitives)** next to [SIWX](https://siwx.docs.tuwa.io/), below [Satellite Connect](https://satellite.docs.tuwa.io/) and [Pulsar](https://pulsar.docs.tuwa.io/) (Stage 2), [TUWA Quasar](https://docs.tuwa.io/quasar) (Stage 3) and [Nova UI Kit](https://stories.tuwa.io/) (Stage 4). Higher layers import Orbit's types and helpers; Orbit depends on nothing else in TUWA and can be used on its own.
 
 Inside the monorepo, packages are split into two layers:
 
@@ -58,7 +58,7 @@ Install the L1 core and the L2 chain packages your app targets:
 pnpm add @tuwaio/orbit-core
 
 # L2 EVM Platform
-pnpm add @tuwaio/orbit-evm @wagmi/core viem
+pnpm add @tuwaio/orbit-evm @tuwaio/orbit-core @wagmi/core viem
 
 # L2 Solana Platform
 pnpm add @tuwaio/orbit-solana @tuwaio/orbit-core @solana/kit @wallet-standard/app @wallet-standard/ui-core @wallet-standard/ui-registry

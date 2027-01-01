@@ -7,62 +7,49 @@
 import { OrbitAdapter, OrbitGenericAdapter } from '../types';
 
 /**
- * Selects an appropriate adapter based on the provided key from either a single adapter
- * or an array of adapters.
+ * Selects the adapter of a chain family from one adapter or a list of them.
  *
  * @typeParam A - Type extending basic adapter interface with a key property
  *
  * @param options - Selection configuration object
- * @param options.adapterKey - Target adapter key to search for
+ * @param options.adapterKey - The chain family asked for, or `undefined` where it is not known, as in a record saved
+ * without one
  * @param options.adapter - Single adapter or array of adapters to search within
  *
- * @returns Selected adapter or undefined if no suitable adapter found
+ * @returns The adapter of that family, or `undefined` where there is none: the adapter of another family is never given
+ * in its place, also when it is the only one. Without `adapterKey`, the adapter when it is the only one, otherwise
+ * `undefined`.
  *
  * @remarks
- * If an array is provided but no matching adapter is found, falls back to the first adapter
- * in the array with a warning message.
+ * Logs a warning where no adapter is found, and an error where none was given.
  *
  * @example
  * ```typescript
- * // Single adapter usage
- * const singleResult = selectAdapterByKey({
- *   adapterKey: OrbitAdapter.SOLANA,
- *   adapter: { key: OrbitAdapter.SOLANA, connect: async () => {...} }
- * });
+ * const adapter = [
+ *   { key: OrbitAdapter.SOLANA, connect: async () => {...} },
+ *   { key: OrbitAdapter.EVM, connect: async () => {...} }
+ * ];
  *
- * // Multiple adapters usage
- * const multiResult = selectAdapterByKey({
- *   adapterKey: OrbitAdapter.EVM,
- *   adapter: [
- *     { key: OrbitAdapter.SOLANA, connect: async () => {...} },
- *     { key: OrbitAdapter.EVM, connect: async () => {...} }
- *   ]
- * });
+ * selectAdapterByKey({ adapterKey: OrbitAdapter.EVM, adapter }); // the EVM adapter
+ * selectAdapterByKey({ adapterKey: OrbitAdapter.EVM, adapter: adapter[0] }); // undefined: it is the Solana one
  * ```
- *
- * @throws {Error} Logs error if adapter array is empty
- * @throws {Warning} Logs warning if requested adapter key not found in array
  */
 export const selectAdapterByKey = <A extends { key: OrbitAdapter }>({
   adapterKey,
   adapter,
-}: { adapterKey: OrbitAdapter } & OrbitGenericAdapter<A>): A | undefined => {
-  if (Array.isArray(adapter)) {
-    if (adapter.length === 0) {
-      console.error('Adapter selection failed: The provided adapters array is empty.');
-      return undefined;
-    }
-
-    const foundAdapter = adapter.find((a) => a.key === adapterKey);
-
-    if (foundAdapter) {
-      return foundAdapter;
-    } else {
-      console.warn(
-        `No adapter found for key: "${adapterKey}". Falling back to the first available adapter: "${adapter[0].key}".`,
-      );
-      return adapter[0];
-    }
+}: { adapterKey: OrbitAdapter | undefined } & OrbitGenericAdapter<A>): A | undefined => {
+  const adapters = Array.isArray(adapter) ? adapter : adapter ? [adapter] : [];
+  if (adapters.length === 0) {
+    console.error('Adapter selection failed: The provided adapters array is empty.');
+    return undefined;
   }
-  return adapter;
+
+  if (!adapterKey && adapters.length === 1) return adapters[0];
+
+  const foundAdapter = adapters.find((a) => a.key === adapterKey);
+  if (!foundAdapter) {
+    const given = adapters.map((a) => `"${a.key}"`).join(', ');
+    console.warn(`No adapter found for key: "${adapterKey}". Adapters given: ${given}.`);
+  }
+  return foundAdapter;
 };

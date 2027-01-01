@@ -7,7 +7,7 @@ import { SOLANA_CHAIN_IDS } from './solanaChainIds';
  *
  * @param adapter - The adapter to describe.
  * @returns Default chain (`chainId`: `1` for EVM, {@link SOLANA_CHAIN_IDS}`.mainnet` for Solana; `name`) and `links`
- * (`aboutNetwork`, `choseWallet`, `about`) for EVM and Solana, or `undefined` for adapters without network data (e.g.
+ * (`aboutNetwork`, `chooseWallet`, `about`) for EVM and Solana, or `undefined` for adapters without network data (e.g.
  * Starknet).
  */
 export const getNetworkData = (adapter: OrbitAdapter) => {
@@ -20,7 +20,7 @@ export const getNetworkData = (adapter: OrbitAdapter) => {
         },
         links: {
           aboutNetwork: 'https://ethereum.org/developers/docs/intro-to-ethereum/',
-          choseWallet: 'https://ethereum.org/wallets/find-wallet/',
+          chooseWallet: 'https://ethereum.org/wallets/find-wallet/',
           about: 'https://ethereum.org/wallets/',
         },
       };
@@ -32,7 +32,7 @@ export const getNetworkData = (adapter: OrbitAdapter) => {
         },
         links: {
           aboutNetwork: 'https://solana.com/en/learn/what-is-solana',
-          choseWallet: 'https://solana.com/en/solana-wallets',
+          chooseWallet: 'https://solana.com/en/solana-wallets',
           about: 'https://solana.com/en/learn/what-is-a-wallet',
         },
       };

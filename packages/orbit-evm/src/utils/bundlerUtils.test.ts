@@ -20,6 +20,7 @@ import {
   createPimlicoRpcUrl,
   createPimlicoSmartAccountClient,
   createSoladySmartAccount,
+  type SoladySmartAccount,
 } from './bundlerUtils';
 
 describe('bundlerUtils', () => {
@@ -105,6 +106,28 @@ describe('bundlerUtils', () => {
       const client2 = createBundlerRpcClient(config);
 
       expect(client1).not.toBe(client2);
+    });
+
+    it('makes a client of its own for an account, a paymaster context and fees given with it', () => {
+      const endpoint = { chainId: 1, apiKey: 'api_cached_key' };
+      const shared = createBundlerRpcClient(endpoint);
+      const accounts = ['0x1111111111111111111111111111111111111111', '0x2222222222222222222222222222222222222222'];
+      const clients = accounts.map((address) =>
+        createBundlerRpcClient({ ...endpoint, account: { address } as unknown as SoladySmartAccount }),
+      );
+
+      expect(clients.map((client) => client.account?.address)).toEqual(accounts);
+      for (const policy of ['one', 'two']) {
+        const client = createBundlerRpcClient({ ...endpoint, paymaster: true, paymasterContext: { policy } });
+        expect(client.paymasterContext).toEqual({ policy });
+      }
+      const estimateFeesPerGas = async () => ({ maxFeePerGas: 1n, maxPriorityFeePerGas: 1n });
+      const priced = createBundlerRpcClient({ ...endpoint, userOperation: { estimateFeesPerGas } });
+      expect(priced.userOperation?.estimateFeesPerGas).toBe(estimateFeesPerGas);
+
+      // An option without a value is none, and the shared client stays what it was
+      expect(createBundlerRpcClient({ ...endpoint, account: undefined })).toBe(shared);
+      expect(shared.account).toBeUndefined();
     });
 
     describe('user operation fees', () => {

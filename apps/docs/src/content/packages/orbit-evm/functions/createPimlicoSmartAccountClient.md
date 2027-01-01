@@ -2,7 +2,7 @@
 
 > **createPimlicoSmartAccountClient**(`config`): `Promise`\<[`PimlicoSmartAccountClientResult`](/packages/orbit-evm/interfaces/PimlicoSmartAccountClientResult.md)\>
 
-Defined in: [packages/orbit-evm/src/utils/bundlerUtils.ts:327](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/bundlerUtils.ts#L327)
+Defined in: [packages/orbit-evm/src/utils/bundlerUtils.ts:341](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-evm/src/utils/bundlerUtils.ts#L341)
 
 High-level orchestration utility that instantiates a Solady smart account,
 configures a Pimlico paymaster (sponsorship), and binds them to a Pimlico Bundler client. The bundler client prices

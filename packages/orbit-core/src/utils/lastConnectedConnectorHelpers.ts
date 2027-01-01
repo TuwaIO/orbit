@@ -1,5 +1,5 @@
 import { ConnectorType } from '../types';
-import { getBrowserStorage } from './browserStorage';
+import { getBrowserStorage, safeRemoveItem, safeSetItem } from './browserStorage';
 import { getParsedStorageItem } from './getParsedStorageItem';
 
 /**
@@ -43,12 +43,6 @@ export const lastConnectedConnectorHelpers = {
   STORAGE_KEY: KEY,
 
   /**
-   * The value of the last connected wallet, initialized when the module loads.
-   * Returns undefined if not set, invalid, or in an SSR context.
-   */
-  lastConnectedConnector: readLast(),
-
-  /**
    * Stores the last connected wallet data: in localStorage when it is remembered (the default), otherwise in
    * sessionStorage; the copy in the other storage is removed.
    *
@@ -64,8 +58,8 @@ export const lastConnectedConnectorHelpers = {
     const [target, other] = remember
       ? [getBrowserStorage('localStorage'), getBrowserStorage('sessionStorage')]
       : [getBrowserStorage('sessionStorage'), getBrowserStorage('localStorage')];
-    target?.setItem(KEY, JSON.stringify({ connectorType, chainId, address }));
-    other?.removeItem(KEY);
+    safeSetItem(target, KEY, JSON.stringify({ connectorType, chainId, address }));
+    safeRemoveItem(other, KEY);
   },
 
   /**
@@ -92,7 +86,7 @@ export const lastConnectedConnectorHelpers = {
    * @returns undefined in SSR context, void in browser
    */
   removeLastConnectedConnector: () => {
-    getBrowserStorage('localStorage')?.removeItem(KEY);
-    getBrowserStorage('sessionStorage')?.removeItem(KEY);
+    safeRemoveItem(getBrowserStorage('localStorage'), KEY);
+    safeRemoveItem(getBrowserStorage('sessionStorage'), KEY);
   },
 };

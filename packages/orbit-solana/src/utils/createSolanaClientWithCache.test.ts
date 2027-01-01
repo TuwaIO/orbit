@@ -47,11 +47,21 @@ describe('createSolanaClientWithCache', () => {
     expect(over()).toBe(publicOne);
   });
 
-  it('gives a cluster asked for without URLs the client it already has', () => {
-    const own = createSolanaClientWithCache({ rpcUrlOrMoniker: 'devnet', rpcUrls: { devnet: 'https://a.example' } });
+  it('isolates private rpcUrls from the default moniker cache', () => {
+    const own = createSolanaClientWithCache({
+      rpcUrlOrMoniker: 'devnet',
+      rpcUrls: { devnet: 'https://private.example/?api-key=secret' },
+    });
 
-    expect(createSolanaClientWithCache({ rpcUrlOrMoniker: 'devnet' })).toBe(own);
-    expect(createSolanaClientWithCache({ rpcUrlOrMoniker: 'devnet', rpcUrls: { devnet: [] } })).toBe(own);
+    const defaultClient = createSolanaClientWithCache({ rpcUrlOrMoniker: 'devnet' });
+    expect(defaultClient).not.toBe(own);
+    expect(createSolanaClientWithCache({ rpcUrlOrMoniker: 'devnet', rpcUrls: { devnet: [] } })).toBe(defaultClient);
+    expect(
+      createSolanaClientWithCache({
+        rpcUrlOrMoniker: 'devnet',
+        rpcUrls: { devnet: 'https://private.example/?api-key=secret' },
+      }),
+    ).toBe(own);
     expect(createSolanaClientWithCache({ rpcUrlOrMoniker: 'testnet' })).not.toBe(own);
   });
 

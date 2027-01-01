@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { OrbitAdapter } from '../types';
 import { delay } from './delay';
@@ -65,30 +65,51 @@ describe('commonUtils', () => {
   });
 
   describe('selectAdapterByKey', () => {
-    it('selects adapter from list matching key', () => {
-      const evmAdapter = { key: OrbitAdapter.EVM, name: 'evm' };
-      const solanaAdapter = { key: OrbitAdapter.SOLANA, name: 'solana' };
+    const evmAdapter = { key: OrbitAdapter.EVM, name: 'evm' };
+    const solanaAdapter = { key: OrbitAdapter.SOLANA, name: 'solana' };
+    let warn: MockInstance<typeof console.warn>;
 
-      const selected = selectAdapterByKey({
-        adapterKey: OrbitAdapter.SOLANA,
-        adapter: [evmAdapter, solanaAdapter],
-      });
-
-      expect(selected).toBe(solanaAdapter);
+    beforeEach(() => {
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     });
 
-    it('falls back to first adapter with warning when key is not found', () => {
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const evmAdapter = { key: OrbitAdapter.EVM, name: 'evm' };
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
 
-      const selected = selectAdapterByKey({
-        adapterKey: OrbitAdapter.SOLANA,
-        adapter: [evmAdapter],
-      });
+    it('selects the adapter of the key, from a list and when it is given alone', () => {
+      expect(selectAdapterByKey({ adapterKey: OrbitAdapter.SOLANA, adapter: [evmAdapter, solanaAdapter] })).toBe(
+        solanaAdapter,
+      );
+      expect(selectAdapterByKey({ adapterKey: OrbitAdapter.EVM, adapter: evmAdapter })).toBe(evmAdapter);
+      expect(warn).not.toHaveBeenCalled();
+    });
 
-      expect(selected).toBe(evmAdapter);
-      expect(warnSpy).toHaveBeenCalled();
-      warnSpy.mockRestore();
+    // The adapter of one chain family cannot read a transaction of another one
+    it('gives no adapter of another family in place of the one asked for', () => {
+      expect(selectAdapterByKey({ adapterKey: OrbitAdapter.SOLANA, adapter: evmAdapter })).toBeUndefined();
+      expect(selectAdapterByKey({ adapterKey: OrbitAdapter.SOLANA, adapter: [evmAdapter] })).toBeUndefined();
+      expect(warn).toHaveBeenLastCalledWith('No adapter found for key: "solana". Adapters given: "evm".');
+      expect(
+        selectAdapterByKey({ adapterKey: OrbitAdapter.Starknet, adapter: [evmAdapter, solanaAdapter] }),
+      ).toBeUndefined();
+      expect(warn).toHaveBeenLastCalledWith('No adapter found for key: "starknet". Adapters given: "evm", "solana".');
+    });
+
+    it('gives the only adapter where no key is known, and none where there are several', () => {
+      expect(selectAdapterByKey({ adapterKey: undefined, adapter: evmAdapter })).toBe(evmAdapter);
+      expect(selectAdapterByKey({ adapterKey: undefined, adapter: [evmAdapter] })).toBe(evmAdapter);
+      expect(warn).not.toHaveBeenCalled();
+      expect(selectAdapterByKey({ adapterKey: undefined, adapter: [evmAdapter, solanaAdapter] })).toBeUndefined();
+    });
+
+    it('gives nothing where no adapter was given', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(selectAdapterByKey({ adapterKey: OrbitAdapter.EVM, adapter: [] })).toBeUndefined();
+      expect(selectAdapterByKey({ adapterKey: undefined, adapter: [] })).toBeUndefined();
+      // A page that has no adapter yet draws without one
+      expect(selectAdapterByKey({ adapterKey: OrbitAdapter.EVM, adapter: undefined as never })).toBeUndefined();
+      expect(error).toHaveBeenCalledTimes(3);
     });
   });
 });
