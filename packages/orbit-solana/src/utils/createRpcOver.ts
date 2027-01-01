@@ -14,8 +14,15 @@ import {
 export const URL_REST_MS = 60_000;
 
 /**
- * An RPC client over the endpoints of one cluster. A read goes to the next endpoint when one fails or answers with an HTTP error, and
- * an endpoint that failed is left alone for a minute while others answer. With one endpoint it is the plain client of `@solana/kit`.
+ * How long an endpoint may take to answer before the next one is asked, in milliseconds: what viem gives one on EVM.
+ * @internal
+ */
+export const URL_ANSWER_MS = 10_000;
+
+/**
+ * An RPC client over the endpoints of one cluster. A read goes to the next endpoint when one fails, answers with an HTTP error or has
+ * not answered in 10 seconds, and such an endpoint is left alone for a minute while others answer. With one endpoint it is the plain
+ * client of `@solana/kit`, which sets no limit of time.
  *
  * @param urls - The RPC URLs, the preferred one first; one at least.
  * @returns The RPC client. A read that every endpoint failed rejects with the error of the last.
@@ -30,8 +37,11 @@ export function createRpcOver(urls: readonly string[]): Rpc<SolanaRpcApi> {
     const inOrder = [...endpoints].sort((a, b) => Number(a.restsUntil > now) - Number(b.restsUntil > now));
     let failure: unknown;
     for (const endpoint of inOrder) {
+      // No error comes of a request that was taken and never answered: without a limit it held the read, and the next was not asked
+      const limit = AbortSignal.timeout(URL_ANSWER_MS);
+      const signal = config.signal ? AbortSignal.any([config.signal, limit]) : limit;
       try {
-        return await endpoint.transport(config);
+        return await endpoint.transport({ ...config, signal });
       } catch (error) {
         // The caller gave up: no endpoint failed it
         if (config.signal?.aborted) throw error;

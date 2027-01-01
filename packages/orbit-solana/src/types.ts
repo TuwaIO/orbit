@@ -14,7 +14,8 @@ import type {
 export type SolanaClusterMoniker = (MainnetUrl | DevnetUrl | TestnetUrl)['~cluster'] | 'localnet';
 
 /**
- * The RPC URL of a cluster, or several, the preferred one first: a read goes to the next when one does not answer.
+ * The RPC URL of a cluster, or several, the preferred one first: a read goes to the next when one fails or does not answer
+ * in 10 seconds.
  */
 export type SolanaRpcUrl = string | readonly string[];
 
@@ -27,6 +28,8 @@ export type SolanaRPCUrls = {
 
 /**
  * Alias for Solana RPC methods interface.
+ *
+ * @internal
  */
 export type SolanaRpcMethods = SolanaRpcApi;
 

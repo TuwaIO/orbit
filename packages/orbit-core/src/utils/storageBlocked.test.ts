@@ -10,8 +10,7 @@ const pageWindow = (fields: PropertyDescriptorMap) => {
   return Object.assign(page, { parent: page });
 };
 
-// A browser that blocks site data throws on reaching `window.localStorage`, not on what is called on it. These helpers
-// run when the module loads, so an app importing Orbit would fail before anything of its own could catch it
+// A browser that blocks site data throws on reaching `window.localStorage`, not on what is called on it
 describe('a browser that blocks storage', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -25,9 +24,9 @@ describe('a browser that blocks storage', () => {
   it('can load Orbit, and finds nothing saved', async () => {
     const orbit = await import('../index');
 
-    expect(orbit.impersonatedHelpers.impersonatedAddress).toBe('');
-    expect(orbit.lastConnectedConnectorHelpers.lastConnectedConnector).toBeUndefined();
-    expect(orbit.recentlyConnectedConnectorsListHelpers.recentlyConnectedConnectorsList).toBeUndefined();
+    expect(orbit.impersonatedHelpers.getImpersonated()).toBeNull();
+    expect(orbit.lastConnectedConnectorHelpers.getLastConnectedConnector()).toBeUndefined();
+    expect(orbit.recentlyConnectedConnectorsListHelpers.getRecentlyConnectedConnectorsList()).toBeUndefined();
     expect(orbit.getBrowserStorage()).toBeNull();
     expect(orbit.readBrowserStorage('key')).toBeNull();
     expect(orbit.getParsedStorageItem('key')).toBeUndefined();
@@ -63,17 +62,43 @@ describe('a browser that blocks storage', () => {
     const { impersonatedHelpers, readBrowserStorage } = await import('../index');
 
     expect(readBrowserStorage('key')).toBeNull();
-    expect(impersonatedHelpers.impersonatedAddress).toBe('');
+    expect(impersonatedHelpers.getImpersonated()).toBeNull();
   });
 
-  it('still reports a full storage: a lost write must not pass as saved', async () => {
+  it('handles a full or write-restricted storage without crashing connect/disconnect flows', async () => {
     const full = () => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
     };
-    vi.stubGlobal('window', pageWindow({ localStorage: { value: { getItem: () => null, setItem: full } } }));
+    const denied = () => {
+      throw new DOMException('Access denied', 'SecurityError');
+    };
+    vi.stubGlobal(
+      'window',
+      pageWindow({ localStorage: { value: { getItem: () => null, setItem: full, removeItem: denied } } }),
+    );
     const { impersonatedHelpers } = await import('../index');
 
-    expect(() => impersonatedHelpers.setImpersonated('0x1')).toThrow('Quota exceeded');
+    expect(() => impersonatedHelpers.setImpersonated('0x1')).not.toThrow();
+    expect(() => impersonatedHelpers.removeAllImpersonated()).not.toThrow();
+  });
+});
+
+// What was read as the module loaded would be out of date after the first connection
+describe('loading Orbit', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('reads nothing of the storage until a helper is called', async () => {
+    vi.resetModules();
+    const getItem = vi.fn(() => null);
+    const storage = { value: { getItem } };
+    vi.stubGlobal('window', pageWindow({ localStorage: storage, sessionStorage: storage }));
+    const { lastConnectedConnectorHelpers } = await import('../index');
+
+    expect(getItem).not.toHaveBeenCalled();
+    lastConnectedConnectorHelpers.getLastConnectedConnector();
+    expect(getItem).toHaveBeenCalled();
   });
 });
 

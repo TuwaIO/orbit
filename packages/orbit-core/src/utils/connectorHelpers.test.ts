@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { OrbitAdapter } from '../types';
+import { type ConnectorType, OrbitAdapter } from '../types';
 import { formatConnectorChainId } from './formatConnectorChainId';
 import { formatConnectorName } from './formatConnectorName';
 import { getAdapterFromConnectorType } from './getAdapterFromConnectorType';
@@ -57,6 +57,11 @@ describe('connectorHelpers', () => {
     it('extracts adapter from formatted connector type', () => {
       expect(getAdapterFromConnectorType('evm:metamask')).toBe(OrbitAdapter.EVM);
       expect(getAdapterFromConnectorType('solana:phantom')).toBe(OrbitAdapter.SOLANA);
+    });
+
+    it('takes EVM only where there is no connector type, and names a family it does not know as it is', () => {
+      expect(getAdapterFromConnectorType(undefined as unknown as ConnectorType)).toBe(OrbitAdapter.EVM);
+      expect(getAdapterFromConnectorType('another:wallet' as ConnectorType)).toBe('another');
     });
   });
 });

@@ -2,6 +2,7 @@
  * @file This file contains a utility to ensure the user's wallet is connected to the correct chain before proceeding with a transaction.
  */
 
+import { isUserRejection } from '@tuwaio/orbit-core';
 import { Config, getConnection, switchChain } from '@wagmi/core';
 
 /**
@@ -26,7 +27,9 @@ export async function checkAndSwitchChain(chainId: number, config: Config): Prom
       // Pause execution and wait for the user to confirm the chain switch in their wallet.
       await switchChain(config, { chainId });
     } catch (error) {
-      if ((error as { cause?: { name?: string } })?.cause?.name === 'UserRejectedRequestError') {
+      // Delegate rejection detection to @tuwaio/orbit-core so direct viem errors, EIP-1193
+      // code 4001, WalletConnect, Ledger, and nested cause chains are treated consistently.
+      if (isUserRejection(error)) {
         throw new Error('User rejected the request to switch network.', { cause: error });
       }
       console.error('Failed to switch network:', error);

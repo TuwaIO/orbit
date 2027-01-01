@@ -31,3 +31,34 @@ export function readBrowserStorage(
     return null;
   }
 }
+
+/**
+ * Writes a value to browser storage without throwing when storage is full or restricted.
+ *
+ * @param storage - The storage instance (or `null` when unavailable).
+ * @param key - The storage key.
+ * @param value - The string value to store.
+ */
+export function safeSetItem(storage: Storage | null, key: string, value: string): void {
+  // Wallet state persistence is best-effort: full or restricted browser storage must not crash connect or reload flows.
+  try {
+    storage?.setItem(key, value);
+  } catch {
+    // Ignore QuotaExceededError / SecurityError from browser storage.
+  }
+}
+
+/**
+ * Removes a key from browser storage without throwing when storage access is denied.
+ *
+ * @param storage - The storage instance (or `null` when unavailable).
+ * @param key - The storage key to remove.
+ */
+export function safeRemoveItem(storage: Storage | null, key: string): void {
+  // Best-effort cleanup ensures a storage SecurityError never aborts disconnect or subsequent key removals.
+  try {
+    storage?.removeItem(key);
+  } catch {
+    // Ignore SecurityError or other storage access failures.
+  }
+}

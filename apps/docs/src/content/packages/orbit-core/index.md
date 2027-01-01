@@ -8,7 +8,7 @@ The package has **zero runtime dependencies** and imports no Web3 SDK, so it run
 
 ## 🏛️ Core Capabilities
 
-- **Multi-chain primitives:** the `OrbitAdapter` enum (`evm`, `solana`, `starknet`), the `BaseAdapter` contract, `ConnectorType` identifiers such as `"evm:metamask"` or `"solana:phantom"`, and `selectAdapterByKey` to pick the adapter of the active chain.
+- **Multi-chain primitives:** the `OrbitAdapter` enum (`evm` and `solana`; `starknet` is experimental, as no package implements it yet), the `BaseAdapter` contract, `ConnectorType` identifiers such as `"evm:metamask"` or `"solana:phantom"`, and `selectAdapterByKey` to pick the adapter of the active chain.
 - **Connector helpers:** `getConnectorTypeFromName`, `getAdapterFromConnectorType`, `formatConnectorName`, `formatConnectorChainId`, `isSolanaChain`, `setChainId` and `getNetworkData`.
 - **Solana chain IDs:** `SOLANA_CHAIN_IDS` holds the CAIP-2 chain IDs of mainnet, devnet and testnet, made of the genesis hash as CAIP-30 requires. `getSolanaChainId` and `getSolanaCluster` convert between these IDs and cluster monikers and read every form in use (`devnet`, `solana:devnet`, `solana:mainnet-beta`, the testnet ID from before the testnet genesis reset). `setChainId` and `formatConnectorChainId` return these IDs for Solana.
 - **CAIP identifiers:** `toCaip2ChainId` turns EVM chain numbers into `eip155:<number>` and every Solana form into its genesis-hash ID, and `toEvmChainId` reads the number back; `formatCaip10AccountId` and `formatCaip19AssetId` build account and asset IDs (`eip155:8453/erc20:0x…`, `solana:…/token:…`, `…/slip44:501`), and the `parse…` functions read and validate them.
@@ -46,7 +46,7 @@ const solanaAdapter = selectAdapterByKey({ adapterKey: OrbitAdapter.SOLANA, adap
 solanaAdapter?.getExplorerUrl('tx/<signature>'); // "https://explorer.solana.com/tx/<signature>"
 ```
 
-If no adapter matches the key, `selectAdapterByKey` falls back to the first adapter in the array and logs a warning.
+If no adapter matches the key, `selectAdapterByKey` returns `undefined` and logs a warning: it never gives the adapter of another chain family, also when that is the only one.
 
 ### Persisting the last connection
 
@@ -85,7 +85,8 @@ declare function sendTransaction(): Promise<void>;
 try {
   await sendTransaction();
 } catch (error) {
-  // `message` prefers viem's `shortMessage`; `raw` is a JSON-safe copy of the error details.
+  // `message` prefers viem's `shortMessage`; `raw` is a JSON-safe copy of the error details. A URL in either is cut to
+  // its host: `https://rpc.example/***`.
   const { message, raw } = normalizeError(error);
 }
 ```
@@ -99,25 +100,26 @@ isAddress('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'); // true (auto-detected 
 isAddress('So11111111111111111111111111111111111111112', 'solana'); // true
 ```
 
-`isAddress` checks the address format only (hex length or Base58 alphabet); it does not verify EVM checksums.
+`isAddress` checks the address format only (the length in hex, or the Base58 alphabet and the 32 bytes of a Solana key); it does not verify EVM checksums.
 
 ---
 
 ## 🗄️ Browser Storage
 
-The storage helpers write the following keys. Clear them to reset the connection state of a user. In a browser that blocks site data they find nothing saved and write nothing, and a full storage still throws from a write:
+The storage helpers write the following keys. Clear them to reset the connection state of a user. In a browser that blocks site data they find nothing saved and write nothing, and a full storage keeps what it had; neither throws:
 
-| Key                                                 | Written by                               | Where                                                                                                                  |
-| --------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `orbit-core:lastConnectedConnector`                 | `lastConnectedConnectorHelpers`          | `localStorage` for a remembered wallet (the default); `sessionStorage` until the tab closes with `{ remember: false }` |
-| `orbit-core:recentlyConnectedConnectorsListHelpers` | `recentlyConnectedConnectorsListHelpers` | `localStorage` for remembered wallets; `sessionStorage` for the others; reading merges both                            |
-| `satellite-connect:impersonatedAddress`             | `impersonatedHelpers`                    | `localStorage`                                                                                                         |
+| Key                                                 | Written by                                         | Where                                                                                                                  |
+| --------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `orbit-core:lastConnectedConnector`                 | `lastConnectedConnectorHelpers`                    | `localStorage` for a remembered wallet (the default); `sessionStorage` until the tab closes with `{ remember: false }` |
+| `orbit-core:recentlyConnectedConnectorsListHelpers` | `recentlyConnectedConnectorsListHelpers`           | `localStorage` for remembered wallets; `sessionStorage` for the others; reading merges both                            |
+| `satellite-connect:impersonatedAddress`             | `impersonatedHelpers`                              | `localStorage`                                                                                                         |
+| `satellite-connect:impersonatedSolanaAddress`       | `impersonatedHelpers`, `solanaImpersonatedHelpers` | `localStorage`                                                                                                         |
 
 ---
 
 ## 📚 API Reference
 
-Every export, with signatures and types generated from the source, is documented at **[orbit.docs.tuwa.io/packages/orbit-core](https://orbit.docs.tuwa.io/packages/orbit-core)**.
+Every public export, with signatures and types generated from the source, is documented at **[orbit.docs.tuwa.io/packages/orbit-core](https://orbit.docs.tuwa.io/packages/orbit-core)**. An export that is not listed there is internal to the TUWA packages and can change in a minor version.
 
 ## 📄 License
 
@@ -151,11 +153,11 @@ Licensed under the **Apache-2.0 License**. See the [LICENSE](https://github.com/
 - [IMPERSONATED\_CONNECTOR\_ID](/packages/orbit-core/variables/IMPERSONATED_CONNECTOR_ID.md)
 - [impersonatedHelpers](/packages/orbit-core/variables/impersonatedHelpers.md)
 - [isInSecureIframe](/packages/orbit-core/variables/isInSecureIframe.md)
-- [~~isSafeApp~~](/packages/orbit-core/variables/isSafeApp.md)
 - [lastConnectedConnectorHelpers](/packages/orbit-core/variables/lastConnectedConnectorHelpers.md)
 - [recentlyConnectedConnectorsListHelpers](/packages/orbit-core/variables/recentlyConnectedConnectorsListHelpers.md)
 - [SAFE\_CONNECTOR\_ID](/packages/orbit-core/variables/SAFE_CONNECTOR_ID.md)
 - [SOLANA\_CHAIN\_IDS](/packages/orbit-core/variables/SOLANA_CHAIN_IDS.md)
+- [solanaImpersonatedHelpers](/packages/orbit-core/variables/solanaImpersonatedHelpers.md)
 
 ## Functions
 
@@ -172,16 +174,18 @@ Licensed under the **Apache-2.0 License**. See the [LICENSE](https://github.com/
 - [getBrowserStorage](/packages/orbit-core/functions/getBrowserStorage.md)
 - [getConnectorTypeFromName](/packages/orbit-core/functions/getConnectorTypeFromName.md)
 - [getNetworkData](/packages/orbit-core/functions/getNetworkData.md)
-- [getParsedStorageItem](/packages/orbit-core/functions/getParsedStorageItem.md)
 - [getSolanaChainId](/packages/orbit-core/functions/getSolanaChainId.md)
 - [getSolanaCluster](/packages/orbit-core/functions/getSolanaCluster.md)
 - [getWalletFromConnectorType](/packages/orbit-core/functions/getWalletFromConnectorType.md)
 - [globalSingleton](/packages/orbit-core/functions/globalSingleton.md)
 - [isAddress](/packages/orbit-core/functions/isAddress.md)
+- [isEvmAddress](/packages/orbit-core/functions/isEvmAddress.md)
 - [isRecord](/packages/orbit-core/functions/isRecord.md)
 - [isSameAdapterAddress](/packages/orbit-core/functions/isSameAdapterAddress.md)
 - [isSameAddress](/packages/orbit-core/functions/isSameAddress.md)
+- [isSolanaAddress](/packages/orbit-core/functions/isSolanaAddress.md)
 - [isSolanaChain](/packages/orbit-core/functions/isSolanaChain.md)
+- [isUserRejection](/packages/orbit-core/functions/isUserRejection.md)
 - [joinUrlPath](/packages/orbit-core/functions/joinUrlPath.md)
 - [normalizeAccountAddress](/packages/orbit-core/functions/normalizeAccountAddress.md)
 - [normalizeError](/packages/orbit-core/functions/normalizeError.md)
@@ -189,10 +193,11 @@ Licensed under the **Apache-2.0 License**. See the [LICENSE](https://github.com/
 - [parseCaip19AssetId](/packages/orbit-core/functions/parseCaip19AssetId.md)
 - [parseCaip2ChainId](/packages/orbit-core/functions/parseCaip2ChainId.md)
 - [readBrowserStorage](/packages/orbit-core/functions/readBrowserStorage.md)
+- [safeRemoveItem](/packages/orbit-core/functions/safeRemoveItem.md)
+- [safeSetItem](/packages/orbit-core/functions/safeSetItem.md)
 - [selectAdapterByKey](/packages/orbit-core/functions/selectAdapterByKey.md)
 - [setChainId](/packages/orbit-core/functions/setChainId.md)
 - [shortAddress](/packages/orbit-core/functions/shortAddress.md)
 - [toCaip2ChainId](/packages/orbit-core/functions/toCaip2ChainId.md)
 - [toEvmChainId](/packages/orbit-core/functions/toEvmChainId.md)
-- [trimTrailingSlashes](/packages/orbit-core/functions/trimTrailingSlashes.md)
 - [waitFor](/packages/orbit-core/functions/waitFor.md)

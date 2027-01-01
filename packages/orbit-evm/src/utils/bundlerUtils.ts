@@ -137,10 +137,23 @@ function getPimlicoCacheKey(config: PimlicoUrlConfig): string {
   return `${config.chainId}:${config.apiKey?.trim() ?? 'public'}`;
 }
 
+/** The options a cached client is told apart by. */
+const CACHED_OPTIONS: ReadonlySet<string> = new Set<keyof BundlerRpcClientConfig>([
+  'chainId',
+  'apiKey',
+  'bundlerUrl',
+  'paymaster',
+  'client',
+]);
+
 /**
- * Computes a unique cache key for a BundlerRpcClientConfig.
+ * Computes a unique cache key for a BundlerRpcClientConfig, or `undefined` for one with any other option: a client with
+ * an account, a paymaster context or fees of its own is no other caller's.
  */
-function getBundlerCacheKey(config: BundlerRpcClientConfig): string {
+function getBundlerCacheKey(config: BundlerRpcClientConfig): string | undefined {
+  if (Object.entries(config).some(([option, value]) => value !== undefined && !CACHED_OPTIONS.has(option))) {
+    return undefined;
+  }
   const rpcUrl = createPimlicoRpcUrl(config);
   const hasPaymaster = Boolean(config.paymaster);
   const hasClient = Boolean(config.client);
@@ -211,15 +224,16 @@ async function userOperationFees(bundlerClient: Client, client?: Client | Public
  * refuses operations priced below it); a bundler without that method gets the fees of the chain, estimated through
  * `config.client`. Pass `userOperation.estimateFeesPerGas` to price them yourself.
  *
- * Side effects: caches the client in memory by its URL; each user operation sent with it requests the gas price from
- * the bundler.
+ * Side effects: caches the client in memory by its URL and by whether it has a paymaster and a client, unless `config`
+ * has any other option (`account`, `paymasterContext`, `userOperation`, `pollingInterval`…): that makes a client of its
+ * own on every call. Each user operation sent with a client requests the gas price from the bundler.
  *
  * @param config - Bundler URL and optional client configuration parameters.
  * @returns Cached or newly instantiated BundlerClient.
  */
 export function createBundlerRpcClient(config: BundlerRpcClientConfig): BundlerClient<HttpTransport> {
   const cacheKey = getBundlerCacheKey(config);
-  const cachedClient = bundlerClientCache.get(cacheKey);
+  const cachedClient = cacheKey === undefined ? undefined : bundlerClientCache.get(cacheKey);
   if (cachedClient) {
     return cachedClient;
   }
@@ -241,7 +255,7 @@ export function createBundlerRpcClient(config: BundlerRpcClientConfig): BundlerC
     },
   });
 
-  bundlerClientCache.set(cacheKey, client);
+  if (cacheKey !== undefined) bundlerClientCache.set(cacheKey, client);
   return client;
 }
 

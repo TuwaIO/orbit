@@ -1,10 +1,12 @@
 # OrbitAdapter
 
-Defined in: [types.ts:33](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L33)
+Defined in: [types.ts:35](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L35)
 
 Defines the supported blockchain adapters in the Orbit system.
 Each adapter corresponds to a specific blockchain architecture and implements
 the necessary interfaces for that chain's functionality.
+
+New members come in minor versions: keep a default branch.
 
 ## Example
 
@@ -27,7 +29,7 @@ if (chainType === OrbitAdapter.SOLANA) {
 
 > **EVM**: `"evm"`
 
-Defined in: [types.ts:43](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L43)
+Defined in: [types.ts:45](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L45)
 
 For Ethereum Virtual Machine (EVM) compatible chains.
 Supports networks like:
@@ -43,7 +45,7 @@ Supports networks like:
 
 > **SOLANA**: `"solana"`
 
-Defined in: [types.ts:52](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L52)
+Defined in: [types.ts:54](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L54)
 
 For the Solana blockchain.
 Supports:
@@ -57,12 +59,9 @@ Supports:
 
 > **Starknet**: `"starknet"`
 
-Defined in: [types.ts:63](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L63)
+Defined in: [types.ts:62](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/types.ts#L62)
 
-For the Starknet L2 network.
-Supports:
-- Starknet Mainnet
-- Starknet Sepolia testnet
-- Other Starknet deployments
+**`Experimental`**
 
-Reserved for future use: no Orbit chain package implements Starknet yet.
+For the Starknet L2 network. Reserved: no package implements it yet, and until one does it may be renamed or
+removed in a minor version.

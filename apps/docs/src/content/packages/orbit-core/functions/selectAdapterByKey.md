@@ -2,10 +2,9 @@
 
 > **selectAdapterByKey**\<`A`\>(`options`): `A` \| `undefined`
 
-Defined in: [utils/selectAdapterByKey.ts:46](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/selectAdapterByKey.ts#L46)
+Defined in: [utils/selectAdapterByKey.ts:37](https://github.com/TuwaIO/orbit/blob/main/packages/orbit-core/src/utils/selectAdapterByKey.ts#L37)
 
-Selects an appropriate adapter based on the provided key from either a single adapter
-or an array of adapters.
+Selects the adapter of a chain family from one adapter or a list of them.
 
 ## Type Parameters
 
@@ -27,36 +26,22 @@ Selection configuration object
 
 `A` \| `undefined`
 
-Selected adapter or undefined if no suitable adapter found
+The adapter of that family, or `undefined` where there is none: the adapter of another family is never given
+in its place, also when it is the only one. Without `adapterKey`, the adapter when it is the only one, otherwise
+`undefined`.
 
 ## Remarks
 
-If an array is provided but no matching adapter is found, falls back to the first adapter
-in the array with a warning message.
+Logs a warning where no adapter is found, and an error where none was given.
 
 ## Example
 
 ```typescript
-// Single adapter usage
-const singleResult = selectAdapterByKey({
-  adapterKey: OrbitAdapter.SOLANA,
-  adapter: { key: OrbitAdapter.SOLANA, connect: async () => {...} }
-});
+const adapter = [
+  { key: OrbitAdapter.SOLANA, connect: async () => {...} },
+  { key: OrbitAdapter.EVM, connect: async () => {...} }
+];
 
-// Multiple adapters usage
-const multiResult = selectAdapterByKey({
-  adapterKey: OrbitAdapter.EVM,
-  adapter: [
-    { key: OrbitAdapter.SOLANA, connect: async () => {...} },
-    { key: OrbitAdapter.EVM, connect: async () => {...} }
-  ]
-});
+selectAdapterByKey({ adapterKey: OrbitAdapter.EVM, adapter }); // the EVM adapter
+selectAdapterByKey({ adapterKey: OrbitAdapter.EVM, adapter: adapter[0] }); // undefined: it is the Solana one
 ```
-
-## Throws
-
-Logs error if adapter array is empty
-
-## Throws
-
-Logs warning if requested adapter key not found in array

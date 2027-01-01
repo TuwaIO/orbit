@@ -54,5 +54,10 @@ describe('chainHelpers', () => {
       expect(getNetworkData(OrbitAdapter.SOLANA)?.chain.chainId).toBe(MAINNET);
       expect(getNetworkData(OrbitAdapter.EVM)?.chain.chainId).toBe(1);
     });
+
+    it('links a page to choose a wallet on', () => {
+      expect(getNetworkData(OrbitAdapter.EVM)?.links.chooseWallet).toBe('https://ethereum.org/wallets/find-wallet/');
+      expect(getNetworkData(OrbitAdapter.SOLANA)?.links.chooseWallet).toBe('https://solana.com/en/solana-wallets');
+    });
   });
 });

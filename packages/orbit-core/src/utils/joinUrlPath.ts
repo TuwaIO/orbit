@@ -3,6 +3,7 @@
  *
  * @param url - The URL.
  * @returns The URL without them.
+ * @internal
  */
 export function trimTrailingSlashes(url: string): string {
   return url.replace(/\/+$/, '');

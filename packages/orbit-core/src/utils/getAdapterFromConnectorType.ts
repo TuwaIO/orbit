@@ -1,7 +1,7 @@
 import { ConnectorType, OrbitAdapter } from '../types';
 
 /**
- * Extracts the adapter type from a connector type string
+ * Extracts the adapter type from a connector type string: the part before the colon, as it stands.
  *
  * @example
  * ```typescript
@@ -10,17 +10,14 @@ import { ConnectorType, OrbitAdapter } from '../types';
  *
  * // Returns OrbitAdapter.SOLANA
  * getAdapterFromConnectorType('solana:phantom');
- *
- * // Returns OrbitAdapter.EVM (default)
- * getAdapterFromConnectorType('unknown');
  * ```
  *
  * @param connectorType - Connector type in format "orbit-adapter:connector" (e.g. "evm:metamask", "solana:phantom")
- * @returns The corresponding {@link OrbitAdapter} type or EVM as default
+ * @returns The {@link OrbitAdapter} the connector type begins with
  *
  * @remarks
- * The function splits the connector type string by ":" and takes the first part as the adapter type.
- * If the split fails or the first part is empty, it defaults to EVM adapter.
+ * Nothing is checked: a string that names another family gives that name, which no adapter answers to
+ * ({@link selectAdapterByKey}). Only without a connector type, as in a record saved without one, the answer is EVM.
  */
 export function getAdapterFromConnectorType(connectorType: ConnectorType): OrbitAdapter {
   return (connectorType?.split(':')[0] as OrbitAdapter.EVM) ?? OrbitAdapter.EVM;

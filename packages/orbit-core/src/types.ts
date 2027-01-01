@@ -14,6 +14,8 @@
  * Each adapter corresponds to a specific blockchain architecture and implements
  * the necessary interfaces for that chain's functionality.
  *
+ * New members come in minor versions: keep a default branch.
+ *
  * @enum {string}
  *
  * @example
@@ -52,13 +54,10 @@ export enum OrbitAdapter {
   SOLANA = 'solana',
 
   /**
-   * For the Starknet L2 network.
-   * Supports:
-   * - Starknet Mainnet
-   * - Starknet Sepolia testnet
-   * - Other Starknet deployments
+   * For the Starknet L2 network. Reserved: no package implements it yet, and until one does it may be renamed or
+   * removed in a minor version.
    *
-   * Reserved for future use: no Orbit chain package implements Starknet yet.
+   * @experimental
    */
   Starknet = 'starknet',
 }
@@ -121,7 +120,8 @@ export type BaseAdapter = {
 };
 
 /**
- * Type representing a connector identifier in format "OrbitAdapter:connector"
+ * Type representing a connector identifier in format "OrbitAdapter:connector". The `starknet:` form is experimental, as
+ * {@link OrbitAdapter.Starknet} is.
  * @example "evm:metamask" | "solana:phantom"
  */
 export type ConnectorType = `${OrbitAdapter}:${string}`;
