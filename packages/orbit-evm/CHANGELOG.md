@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.0.0](https://github.com/TuwaIO/orbit/compare/orbit-evm-v0.5.0...orbit-evm-v1.0.0) (2027-01-01)
+
+
+### Features
+
+* **orbit-core:** add isUserRejection, isEvmAddress and isSolanaAddress ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-core:** keep a view-only Solana address apart from the EVM one ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-evm:** look up the ENS avatar only with the ensAvatar option ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-solana:** draw the avatar of an address locally, look up SNS names and pictures only with an option ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+
+
+### Bug Fixes
+
+* **orbit-core:** accept only Solana addresses that decode to 32 bytes ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-core:** do not fail when browser storage is full or blocked ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-core:** isSafeApp and the properties with saved values are gone, their methods stay ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-core:** return undefined when no adapter has the key ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-core:** shorten URLs to their host in normalized errors and keep nested causes ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-core:** the link to the wallet guide of a network is chooseWallet ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-evm:** recognize a refused network switch in more wallets ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-solana:** cache clients by their final RPC URLs ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-solana:** move to the next RPC endpoint when one does not answer in 10 seconds ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-solana:** refuse localnet without a URL of its own ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+* **orbit-solana:** set an upper bound for the @solana/kit peer ([189acaf](https://github.com/TuwaIO/orbit/commit/189acaf259d1433781ac48b28666e61ed157450b))
+
 ## [0.5.0](https://github.com/TuwaIO/orbit/compare/orbit-evm-v0.4.3...orbit-evm-v0.5.0) (2026-11-26)
 
 
